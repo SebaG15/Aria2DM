@@ -6,7 +6,7 @@ OS="$(uname -s)"
 INSTALL_DIR="$HOME/.local/share/ariaflow"
 BIN_DIR="$HOME/.local/bin"
 
-echo "=== Instalador de AriaFlow ($OS) ==="
+echo "=== Instalador de Aria2DM ($OS) ==="
 
 # 1. Instalar aria2c si no está presente
 "$SRC_DIR/desktop/install_aria2.sh"
@@ -18,7 +18,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 # 3. Copiar archivos al directorio de instalación
-echo "Instalando AriaFlow en $INSTALL_DIR..."
+echo "Instalando Aria2DM en $INSTALL_DIR..."
 mkdir -p "$INSTALL_DIR" "$BIN_DIR"
 rm -rf "$INSTALL_DIR/desktop" "$INSTALL_DIR/extension"
 cp -r "$SRC_DIR/desktop" "$INSTALL_DIR/desktop"
@@ -39,7 +39,7 @@ if [[ "$OS" == "Linux" ]]; then
   cat > "$APP_DIR/ariaflow.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=AriaFlow
+Name=Aria2DM
 Comment=Descargador de archivos con aria2c
 Exec=$INSTALL_DIR/desktop/start.sh
 Icon=$INSTALL_DIR/extension/icons/icon-128.png
@@ -48,7 +48,7 @@ Categories=Network;Utility;
 EOF
   echo "Acceso directo creado en $APP_DIR/ariaflow.desktop"
 elif [[ "$OS" == "Darwin" ]]; then
-  LAUNCHER="$HOME/Desktop/AriaFlow.command"
+  LAUNCHER="$HOME/Desktop/Aria2DM.command"
   cat > "$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 exec "$INSTALL_DIR/desktop/start.sh"

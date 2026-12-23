@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "AriaFlow — Conector aria2c",
+  "name": "Aria2DM — Aria2 Download Manager",
   "version": "1.0.0",
   "description": "Envía y gestiona las descargas de Chrome con aria2c en Linux, macOS y Windows.",
   "permissions": [
@@ -19,7 +19,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "AriaFlow",
+    "default_title": "Aria2DM",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

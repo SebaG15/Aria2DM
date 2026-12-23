@@ -43,7 +43,7 @@ async function notify(title, message) {
       message,
     });
   } catch (err) {
-    console.warn("[AriaFlow] Notification failed:", err);
+    console.warn("[Aria2DM] Notification failed:", err);
   }
 }
 
@@ -100,12 +100,12 @@ chrome.runtime.onInstalled.addListener(async () => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_LINK,
-      title: "Descargar enlace con AriaFlow",
+      title: "Descargar enlace con Aria2DM",
       contexts: ["link"],
     });
     chrome.contextMenus.create({
       id: MENU_IMAGE,
-      title: "Descargar imagen con AriaFlow",
+      title: "Descargar imagen con Aria2DM",
       contexts: ["image"],
     });
   });
@@ -124,9 +124,9 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
     const opts = {};
     if (info.pageUrl) opts.referer = info.pageUrl;
     await sendToAria2(url, opts);
-    await notify("AriaFlow", "Descarga enviada al motor aria2c.");
+    await notify("Aria2DM", "Descarga enviada al motor aria2c.");
   } catch (err) {
-    await notify("AriaFlow — Sin conexión", `Inicia AriaFlow en tu equipo (${err.message}).`);
+    await notify("Aria2DM — Sin conexión", `Inicia Aria2DM en tu equipo (${err.message}).`);
   }
 });
 
@@ -152,9 +152,9 @@ chrome.downloads.onCreated.addListener(async (item) => {
     await sendToAria2(url, opts);
     await chrome.downloads.cancel(item.id);
     await chrome.downloads.erase({ id: item.id });
-    await notify("AriaFlow", `Capturada con aria2c: ${baseName || url}`);
+    await notify("Aria2DM", `Capturada con aria2c: ${baseName || url}`);
   } catch (err) {
-    console.warn("[AriaFlow] aria2c no disponible:", err.message);
+    console.warn("[Aria2DM] aria2c no disponible:", err.message);
   }
 });
 

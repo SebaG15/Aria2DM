@@ -104,7 +104,7 @@ async function refresh() {
     globalDown.textContent = "↓ 0 B/s";
     globalUp.textContent = "↑ 0 B/s";
     activeBadge.textContent = "offline";
-    listEl.innerHTML = `<div class="empty">No se detecta aria2c.<br>Abre la app nativa <b>AriaFlow</b> en tu equipo.</div>`;
+    listEl.innerHTML = `<div class="empty">No se detecta aria2c.<br>Abre la app nativa <b>Aria2DM</b> en tu equipo.</div>`;
     return;
   }
 

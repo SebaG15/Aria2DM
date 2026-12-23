@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AriaFlow — 100% Native Desktop Download Manager powered by aria2c.
+Aria2DM — 100% Native Desktop Download Manager powered by aria2c.
 No local web server required: communicates directly with aria2c JSON-RPC.
 Supports Linux, macOS, and Windows using Python's built-in tkinter.
 """
@@ -18,7 +18,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = Path.home() / ".ariaflow" / "config.json"
-DEFAULT_DIR = Path.home() / "Downloads" / "AriaFlow"
+DEFAULT_DIR = Path.home() / "Downloads" / "Aria2DM"
 
 CATEGORY_EXTS = {
     "Documentos": {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".epub", ".rtf"},
@@ -166,7 +166,7 @@ def open_folder(path_str: str) -> None:
 
 
 class AddDownloadDialog(tk.Toplevel):
-    def __init__(self, parent: "AriaFlowApp"):
+    def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
         self.title("Añadir nueva descarga")
@@ -272,7 +272,7 @@ class AddDownloadDialog(tk.Toplevel):
 
 
 class BatchDialog(tk.Toplevel):
-    def __init__(self, parent: "AriaFlowApp"):
+    def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
         self.title("Descarga por lotes (IDM Batch)")
@@ -324,10 +324,10 @@ class BatchDialog(tk.Toplevel):
 
 
 class SettingsDialog(tk.Toplevel):
-    def __init__(self, parent: "AriaFlowApp"):
+    def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
-        self.title("Ajustes de AriaFlow")
+        self.title("Ajustes de Aria2DM")
         self.geometry("460x360")
         self.resizable(False, False)
         self.configure(bg=COLORS["surface"])
@@ -384,10 +384,10 @@ class SettingsDialog(tk.Toplevel):
         self.destroy()
 
 
-class AriaFlowApp(tk.Tk):
+class Aria2DMApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("AriaFlow Pro — Descargador Nativo aria2c")
+        self.title("Aria2 Download Manager (Aria2DM)")
         self.geometry("1120x660")
         self.minsize(900, 520)
         self.configure(bg=COLORS["bg"])
@@ -438,7 +438,7 @@ class AriaFlowApp(tk.Tk):
         brand.pack(side="left", padx=(0, 18))
         tk.Label(brand, text="↓", font=("Segoe UI", 16, "bold"),
                  fg="#ffffff", bg=COLORS["accent"], width=2, pady=2).pack(side="left", padx=(0, 8))
-        tk.Label(brand, text="AriaFlow", font=("Segoe UI", 13, "bold"),
+        tk.Label(brand, text="Aria2DM", font=("Segoe UI", 13, "bold"),
                  fg=COLORS["text"], bg=COLORS["sidebar"]).pack(side="left")
 
         def tbtn(text, cmd, primary=False, danger=False):
@@ -791,5 +791,5 @@ class AriaFlowApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = AriaFlowApp()
+    app = Aria2DMApp()
     app.mainloop()

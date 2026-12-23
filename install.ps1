@@ -1,10 +1,10 @@
-# Instalador completo de AriaFlow para Windows
+# Instalador completo de Aria2DM para Windows
 $ErrorActionPreference = "Stop"
 
 $SrcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$InstallDir = Join-Path $env:LOCALAPPDATA "AriaFlow"
+$InstallDir = Join-Path $env:LOCALAPPDATA "Aria2DM"
 
-Write-Host "=== Instalador de AriaFlow (Windows) ==="
+Write-Host "=== Instalador de Aria2DM (Windows) ==="
 
 # 1. Instalar aria2c si no está presente
 & (Join-Path $SrcDir "desktop\install_aria2.ps1")
@@ -16,7 +16,7 @@ if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
 }
 
 # 3. Copiar archivos al directorio de instalación
-Write-Host "Instalando AriaFlow en $InstallDir..."
+Write-Host "Instalando Aria2DM en $InstallDir..."
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $InstallDir "desktop"), (Join-Path $InstallDir "extension")
 Copy-Item -Recurse -Force (Join-Path $SrcDir "desktop") (Join-Path $InstallDir "desktop")
@@ -28,13 +28,13 @@ $Target = Join-Path $InstallDir "desktop\start.bat"
 $StartMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
 
 foreach ($ShortcutPath in @(
-    (Join-Path ([Environment]::GetFolderPath("Desktop")) "AriaFlow.lnk"),
-    (Join-Path $StartMenuDir "AriaFlow.lnk")
+    (Join-Path ([Environment]::GetFolderPath("Desktop")) "Aria2DM.lnk"),
+    (Join-Path $StartMenuDir "Aria2DM.lnk")
 )) {
     $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
     $Shortcut.TargetPath = $Target
     $Shortcut.WorkingDirectory = Join-Path $InstallDir "desktop"
-    $Shortcut.Description = "AriaFlow - Descargador con aria2c"
+    $Shortcut.Description = "Aria2 Download Manager (Aria2DM)"
     $Shortcut.Save()
 }
 

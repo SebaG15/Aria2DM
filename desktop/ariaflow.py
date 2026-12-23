@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AriaFlow - Cross-platform download manager powered by aria2c.
+Aria2DM - Cross-platform download manager powered by aria2c.
 Supports Linux, macOS, and Windows.
 Starts and supervises aria2c in JSON-RPC mode and serves the local web UI.
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 UI_DIR = BASE_DIR / "ui"
-DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads" / "AriaFlow"
+DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads" / "Aria2DM"
 DEFAULT_CONFIG_PATH = Path.home() / ".ariaflow" / "config.json"
 
 
@@ -48,7 +48,7 @@ def load_config() -> dict:
                 saved = json.load(f)
                 defaults.update(saved)
         except Exception as exc:
-            print(f"[AriaFlow] No se pudo leer {DEFAULT_CONFIG_PATH}: {exc}")
+            print(f"[Aria2DM] No se pudo leer {DEFAULT_CONFIG_PATH}: {exc}")
     return defaults
 
 
@@ -150,7 +150,7 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 def start_ui_server(port: int, cfg: dict) -> ThreadedHTTPServer:
-    class AriaFlowHandler(QuietHandler):
+    class Aria2DMHandler(QuietHandler):
         def do_GET(self):
             if self.path == "/api/config":
                 self.send_response(200)
@@ -168,7 +168,7 @@ def start_ui_server(port: int, cfg: dict) -> ThreadedHTTPServer:
                 return
             super().do_GET()
 
-    handler = functools.partial(AriaFlowHandler, directory=str(UI_DIR))
+    handler = functools.partial(Aria2DMHandler, directory=str(UI_DIR))
     server = ThreadedHTTPServer(("127.0.0.1", port), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -176,7 +176,7 @@ def start_ui_server(port: int, cfg: dict) -> ThreadedHTTPServer:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="AriaFlow - Descargador con aria2c")
+    parser = argparse.ArgumentParser(description="Aria2 Download Manager (Aria2DM)")
     parser.add_argument("--no-browser", action="store_true", help="No abrir el navegador al iniciar")
     parser.add_argument("--rpc-port", type=int, help="Puerto RPC de aria2c (default: 6800)")
     parser.add_argument("--ui-port", type=int, help="Puerto de la interfaz web (default: 6801)")
@@ -209,10 +209,10 @@ def main() -> int:
 
     proc: subprocess.Popen | None = None
     if is_rpc_alive(cfg["rpc_host"], cfg["rpc_port"], cfg.get("rpc_secret", "")):
-        print(f"[AriaFlow] aria2c ya está activo en {cfg['rpc_host']}:{cfg['rpc_port']}")
+        print(f"[Aria2DM] aria2c ya está activo en {cfg['rpc_host']}:{cfg['rpc_port']}")
     else:
         cmd = build_aria2_command(aria2c_path, cfg)
-        print(f"[AriaFlow] Iniciando aria2c ({aria2c_path})...")
+        print(f"[Aria2DM] Iniciando aria2c ({aria2c_path})...")
         kwargs = {}
         if platform.system() == "Windows":
             kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
@@ -223,12 +223,12 @@ def main() -> int:
                 break
             time.sleep(0.2)
         else:
-            print("[AriaFlow] Advertencia: aria2c tardó demasiado en responder al RPC.")
+            print("[Aria2DM] Advertencia: aria2c tardó demasiado en responder al RPC.")
 
     server = start_ui_server(cfg["ui_port"], cfg)
     ui_url = f"http://127.0.0.1:{cfg['ui_port']}"
     print("=" * 60)
-    print(f"AriaFlow está listo en: {ui_url}")
+    print(f"Aria2DM está listo en: {ui_url}")
     print(f"RPC de aria2c:          http://{cfg['rpc_host']}:{cfg['rpc_port']}/jsonrpc")
     print(f"Carpeta de descargas:   {cfg['download_dir']}")
     print("Presiona Ctrl+C para detener.")
@@ -248,11 +248,11 @@ def main() -> int:
     try:
         while not stop_event.is_set():
             if proc is not None and proc.poll() is not None:
-                print(f"[AriaFlow] aria2c se detuvo (código {proc.returncode}). Saliendo...")
+                print(f"[Aria2DM] aria2c se detuvo (código {proc.returncode}). Saliendo...")
                 break
             time.sleep(0.5)
     finally:
-        print("\n[AriaFlow] Cerrando servicios...")
+        print("\n[Aria2DM] Cerrando servicios...")
         server.shutdown()
         if proc is not None and proc.poll() is None:
             proc.terminate()
@@ -260,7 +260,7 @@ def main() -> int:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
-        print("[AriaFlow] Detenido correctamente.")
+        print("[Aria2DM] Detenido correctamente.")
     return 0
 
 

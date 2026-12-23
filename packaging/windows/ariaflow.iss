@@ -1,12 +1,12 @@
-; Inno Setup script para generar AriaFlow-Setup.exe en Windows
+; Inno Setup script para generar Aria2DM-Setup.exe en Windows
 [Setup]
-AppName=AriaFlow
+AppName=Aria2DM
 AppVersion=1.0.0
-AppPublisher=AriaFlow
-DefaultDirName={localappdata}\AriaFlow
-DefaultGroupName=AriaFlow
+AppPublisher=Aria2DM
+DefaultDirName={localappdata}\Aria2DM
+DefaultGroupName=Aria2DM
 OutputDir=..\..\dist
-OutputBaseFilename=AriaFlow-Setup
+OutputBaseFilename=Aria2DM-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -16,12 +16,12 @@ PrivilegesRequired=lowest
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Files]
-Source: "..\..\dist\AriaFlow.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\dist\Aria2DM.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\extension\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\AriaFlow"; Filename: "{app}\AriaFlow.exe"
-Name: "{autodesktop}\AriaFlow"; Filename: "{app}\AriaFlow.exe"
+Name: "{group}\Aria2DM"; Filename: "{app}\Aria2DM.exe"
+Name: "{autodesktop}\Aria2DM"; Filename: "{app}\Aria2DM.exe"
 
 [Run]
-Filename: "{app}\AriaFlow.exe"; Description: "Iniciar AriaFlow"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Aria2DM.exe"; Description: "Iniciar Aria2DM"; Flags: nowait postinstall skipifsilent

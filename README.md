@@ -1,4 +1,4 @@
-# AriaFlow — Descargador Multiplataforma con `aria2c` y Extensión para Chrome
+# Aria2DM (Aria2 Download Manager) — Descargador Multiplataforma con `aria2c` y Extensión para Chrome
 
 Descargador de archivos rápido y ligero para **Linux**, **macOS** y **Windows**, usando **`aria2c`** como núcleo de descarga (múltiples conexiones por servidor, reanudación automática, sesión persistente y soporte para HTTP/HTTPS/magnet) junto con una **extensión de Chrome (Manifest V3)**.
 
@@ -49,7 +49,7 @@ ariaflow/
 Al iniciar:
 - `aria2c` escucha en `http://127.0.0.1:6800/jsonrpc` (16 conexiones por servidor, reanudación automática).
 - El panel web se abre en `http://127.0.0.1:6801`.
-- Las descargas se guardan por defecto en `~/Downloads/AriaFlow`.
+- Las descargas se guardan por defecto en `~/Downloads/Aria2DM`.
 - La configuración se almacena en `~/.ariaflow/config.json`.
 
 ### Opciones de línea de comandos
@@ -68,6 +68,6 @@ python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --s
 ### Funciones de la extensión
 
 - **Interceptación automática** de descargas HTTP/HTTPS hacia `aria2c` (con interruptor rápido en el popup).
-- **Menú contextual**: clic derecho en cualquier enlace → *Descargar con AriaFlow (aria2c)*.
+- **Menú contextual**: clic derecho en cualquier enlace → *Descargar con Aria2DM (aria2c)*.
 - **Popup en tiempo real**: estado de conexión, velocidad global, agregar URL/magnet, pausar, reanudar y eliminar descargas.
 - **Página de configuración**: URL JSON-RPC, token secreto opcional, tamaño mínimo en MB y lista de dominios excluidos.
