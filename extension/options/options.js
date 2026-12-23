@@ -7,6 +7,14 @@ const DEFAULTS = {
   excludedDomains: "",
 };
 
+const PRESETS = {
+  video: "mp4, mkv, avi, mov, webm, m4v, flv",
+  archives: "zip, rar, 7z, tar, gz, xz, iso, img",
+  programs: "exe, msi, dmg, pkg, deb, rpm, appimage, apk",
+  docs: "pdf, doc, docx, xls, xlsx, ppt, pptx, epub",
+  "": "",
+};
+
 const rpcUrlEl = document.getElementById("rpcUrl");
 const rpcSecretEl = document.getElementById("rpcSecret");
 const interceptEl = document.getElementById("intercept");
@@ -15,11 +23,12 @@ const fileTypesEl = document.getElementById("fileTypes");
 const excludedEl = document.getElementById("excludedDomains");
 const saveBtn = document.getElementById("saveBtn");
 const testBtn = document.getElementById("testBtn");
+const testStatusEl = document.getElementById("testStatus");
 const statusEl = document.getElementById("status");
 
-function setStatus(msg, isError = false) {
-  statusEl.textContent = msg;
-  statusEl.className = isError ? "status err" : "status";
+function setMsg(el, msg, isError = false) {
+  el.textContent = msg;
+  el.className = isError ? "status err" : "status";
 }
 
 async function load() {
@@ -32,6 +41,12 @@ async function load() {
   excludedEl.value = data.excludedDomains;
 }
 
+document.querySelectorAll(".chip[data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    fileTypesEl.value = PRESETS[btn.dataset.preset] ?? "";
+  });
+});
+
 saveBtn.addEventListener("click", async () => {
   await chrome.storage.local.set({
     rpcUrl: rpcUrlEl.value.trim() || DEFAULTS.rpcUrl,
@@ -41,11 +56,12 @@ saveBtn.addEventListener("click", async () => {
     fileTypes: fileTypesEl.value.trim(),
     excludedDomains: excludedEl.value.trim(),
   });
-  setStatus("Guardado correctamente.");
+  setMsg(statusEl, "Cambios guardados correctamente.");
+  setTimeout(() => setMsg(statusEl, ""), 3000);
 });
 
 testBtn.addEventListener("click", async () => {
-  setStatus("Probando conexión...");
+  setMsg(testStatusEl, "Probando conexión...");
   try {
     const url = rpcUrlEl.value.trim() || DEFAULTS.rpcUrl;
     const secret = rpcSecretEl.value.trim();
@@ -61,9 +77,9 @@ testBtn.addEventListener("click", async () => {
     });
     const data = await res.json();
     if (data.error) throw new Error(data.error.message);
-    setStatus(`Conectado (aria2 ${data.result?.version || ""})`);
+    setMsg(testStatusEl, `Conectado (aria2 v${data.result?.version || ""})`);
   } catch (err) {
-    setStatus(`Error: ${err.message}`, true);
+    setMsg(testStatusEl, `Error: ${err.message}`, true);
   }
 });
 

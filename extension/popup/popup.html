@@ -8,47 +8,79 @@
 <body>
   <header class="header">
     <div class="brand">
-      <div class="logo">↓</div>
+      <div class="logo-ring">
+        <img src="../icons/icon-48.png" alt="Aria2DM" class="logo-img" />
+      </div>
       <div>
-        <div class="brand-name">Aria2DM <span class="pro-tag">PRO</span></div>
-        <div class="brand-sub"><span id="statusDot" class="dot offline"></span> <span id="statusText">Conectando...</span></div>
+        <div class="brand-name">Aria2DM <span class="badge-dm">PRO</span></div>
+        <div class="brand-sub"><span id="statusDot" class="dot offline"></span><span id="statusText">Conectando...</span></div>
       </div>
     </div>
-    <div class="speeds">
-      <span id="globalDown" class="speed-down">↓ 0 B/s</span>
-      <span id="globalUp" class="speed-up">↑ 0 B/s</span>
+    <div class="spark-box">
+      <svg id="sparkSvg" viewBox="0 0 110 28" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path id="sparkArea" fill="url(#sparkFill)" d="" />
+        <path id="sparkLine" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" d="" />
+      </svg>
     </div>
   </header>
+
+  <section class="stats-strip">
+    <div class="stat">
+      <span class="stat-label">Descarga</span>
+      <span id="globalDown" class="stat-val cyan">0 B/s</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Subida</span>
+      <span id="globalUp" class="stat-val">0 B/s</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Activas / Cola</span>
+      <span id="activeBadge" class="stat-val blue">0 / 0</span>
+    </div>
+  </section>
 
   <section class="controls-bar">
     <label class="toggle-wrap" for="interceptToggle">
       <input id="interceptToggle" type="checkbox" />
       <span class="slider"></span>
-      <span>Interceptar descargas</span>
+      <span>Interceptar descargas de Chrome</span>
     </label>
-    <span id="activeBadge" class="pill">0 activas</span>
   </section>
 
   <section class="quick-add">
-    <input id="urlInput" type="url" placeholder="Pegar URL HTTP/HTTPS o enlace magnet..." autocomplete="off" />
+    <input id="urlInput" type="url" placeholder="Pegar URL HTTP/HTTPS o magnet..." autocomplete="off" />
+    <button id="pasteBtn" class="btn-icon" title="Pegar del portapapeles">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>
+    </button>
     <button id="addBtn" class="btn-add" title="Añadir descarga">+</button>
   </section>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="active">Activas</button>
-    <button class="tab" data-tab="waiting">En espera</button>
-    <button class="tab" data-tab="stopped">Finalizadas</button>
+    <button class="tab active" data-tab="active">Activas <span id="cntActive" class="tab-cnt">0</span></button>
+    <button class="tab" data-tab="waiting">En cola <span id="cntWaiting" class="tab-cnt">0</span></button>
+    <button class="tab" data-tab="stopped">Finalizadas <span id="cntStopped" class="tab-cnt">0</span></button>
   </nav>
+
+  <div class="search-wrap" id="searchWrap">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" placeholder="Filtrar descargas..." autocomplete="off" />
+  </div>
 
   <main id="list" class="list">
     <div class="empty">Conectando con aria2c...</div>
   </main>
 
   <footer class="footer">
-    <button id="resumeAllBtn" class="foot-btn">▶ Todo</button>
-    <button id="pauseAllBtn" class="foot-btn">⏸ Todo</button>
-    <button id="clearBtn" class="foot-btn">Limpiar</button>
-    <button id="optionsBtn" class="foot-btn accent">⚙ Ajustes</button>
+    <button id="resumeAllBtn" class="foot-btn" title="Reanudar todas">▶ Todo</button>
+    <button id="pauseAllBtn" class="foot-btn" title="Pausar todas">⏸ Todo</button>
+    <button id="clearBtn" class="foot-btn" title="Limpiar finalizadas">Limpiar</button>
+    <button id="optionsBtn" class="foot-btn accent" title="Configuración">⚙ Ajustes</button>
   </footer>
 
   <script src="popup.js"></script>
