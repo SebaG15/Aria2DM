@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>AriaFlow</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="title">
+      <span id="statusDot" class="dot offline"></span>
+      <strong>AriaFlow</strong>
+    </div>
+    <div class="header-actions">
+      <span id="globalSpeed" class="speed">0 B/s</span>
+      <button id="optionsBtn" class="icon-btn" title="Configuración">⚙</button>
+    </div>
+  </header>
+
+  <section class="toggle-row">
+    <label class="switch-label" for="interceptToggle">
+      <span>Interceptar descargas</span>
+      <input id="interceptToggle" type="checkbox" />
+    </label>
+    <button id="dashboardBtn" class="link-btn">Abrir panel</button>
+  </section>
+
+  <section class="quick-add">
+    <input id="urlInput" type="url" placeholder="Pegar URL o magnet..." autocomplete="off" />
+    <button id="addBtn" class="btn-primary">+</button>
+  </section>
+
+  <main id="list" class="list">
+    <div class="empty">Conectando con aria2c...</div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

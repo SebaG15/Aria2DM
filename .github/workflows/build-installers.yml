@@ -1,0 +1,55 @@
+name: Build Native Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build AriaFlow-Setup.exe
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AriaFlow-Windows-Installer
+          path: dist/AriaFlow-Setup.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tkinter and build tools
+        run: sudo apt-get update && sudo apt-get install -y python3-tk dpkg
+      - name: Build AriaFlow .deb
+        run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AriaFlow-Linux-Deb
+          path: dist/ariaflow_1.0.0_amd64.deb
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build AriaFlow.dmg
+        run: chmod +x packaging/macos/build.sh && ./packaging/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AriaFlow-macOS-Dmg
+          path: dist/AriaFlow.dmg

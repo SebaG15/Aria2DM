@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AriaFlow — Descargador aria2c</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">↓</div>
+        <div>
+          <h1>AriaFlow</h1>
+          <span class="subtitle">Núcleo aria2c · Linux / macOS / Windows</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill"><span id="statusDot" class="dot offline"></span><span id="statusText">Conectando...</span></div>
+        <div class="stat-pill">↓ <strong id="globalDown">0 B/s</strong></div>
+        <div class="stat-pill">↑ <strong id="globalUp">0 B/s</strong></div>
+        <div class="stat-pill">Activas: <strong id="activeCount">0</strong></div>
+      </div>
+    </header>
+
+    <section class="add-bar">
+      <input id="urlInput" type="url" placeholder="Pega una URL HTTP/HTTPS o enlace magnet..." autocomplete="off" />
+      <input id="filenameInput" type="text" placeholder="Nombre opcional (ej. archivo.iso)" autocomplete="off" />
+      <button id="addBtn" class="btn primary">+ Descargar</button>
+    </section>
+
+    <section class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-filter="all">Todas</button>
+        <button class="tab" data-filter="active">Activas</button>
+        <button class="tab" data-filter="waiting">En espera</button>
+        <button class="tab" data-filter="stopped">Finalizadas / Detenidas</button>
+      </div>
+      <div class="actions">
+        <button id="resumeAllBtn" class="btn ghost">Reanudar todo</button>
+        <button id="pauseAllBtn" class="btn ghost">Pausar todo</button>
+        <button id="clearDoneBtn" class="btn ghost">Limpiar finalizadas</button>
+      </div>
+    </section>
+
+    <main id="downloadList" class="download-list">
+      <div class="empty-state">No hay descargas todavía. Pega un enlace arriba o usa la extensión de Chrome.</div>
+    </main>
+
+    <footer class="footer">
+      <span>Carpeta: <code id="downloadDir">-</code></span>
+      <span>RPC: <code id="rpcUrl">-</code></span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

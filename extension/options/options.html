@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Configuración — AriaFlow</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Configuración de AriaFlow</h1>
+    <p class="desc">Conecta la extensión de Chrome con el núcleo <code>aria2c</code> local.</p>
+
+    <label>
+      URL JSON-RPC de aria2c
+      <input id="rpcUrl" type="url" placeholder="http://127.0.0.1:6800/jsonrpc" />
+    </label>
+
+    <label>
+      Token secreto RPC (opcional)
+      <input id="rpcSecret" type="password" placeholder="Vacío si no usas token" />
+    </label>
+
+    <label class="checkbox-row">
+      <input id="intercept" type="checkbox" />
+      <span>Interceptar automáticamente las descargas del navegador</span>
+    </label>
+
+    <label>
+      Tamaño mínimo para interceptar (MB, 0 = todas)
+      <input id="minSizeMB" type="number" min="0" step="1" />
+    </label>
+
+    <label>
+      Dominios excluidos (uno por línea o separados por coma)
+      <textarea id="excludedDomains" rows="3" placeholder="ejemplo.com&#10;intranet.local"></textarea>
+    </label>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn primary">Guardar cambios</button>
+      <button id="testBtn" class="btn ghost">Probar conexión</button>
+      <span id="status" class="status"></span>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
