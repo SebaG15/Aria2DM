@@ -3,6 +3,7 @@ const DEFAULTS = {
   rpcSecret: "",
   intercept: true,
   minSizeMB: 0,
+  fileTypes: "",
   excludedDomains: "",
 };
 
@@ -10,6 +11,7 @@ const rpcUrlEl = document.getElementById("rpcUrl");
 const rpcSecretEl = document.getElementById("rpcSecret");
 const interceptEl = document.getElementById("intercept");
 const minSizeEl = document.getElementById("minSizeMB");
+const fileTypesEl = document.getElementById("fileTypes");
 const excludedEl = document.getElementById("excludedDomains");
 const saveBtn = document.getElementById("saveBtn");
 const testBtn = document.getElementById("testBtn");
@@ -26,6 +28,7 @@ async function load() {
   rpcSecretEl.value = data.rpcSecret;
   interceptEl.checked = Boolean(data.intercept);
   minSizeEl.value = data.minSizeMB;
+  fileTypesEl.value = data.fileTypes;
   excludedEl.value = data.excludedDomains;
 }
 
@@ -35,6 +38,7 @@ saveBtn.addEventListener("click", async () => {
     rpcSecret: rpcSecretEl.value.trim(),
     intercept: interceptEl.checked,
     minSizeMB: Number(minSizeEl.value) || 0,
+    fileTypes: fileTypesEl.value.trim(),
     excludedDomains: excludedEl.value.trim(),
   });
   setStatus("Guardado correctamente.");

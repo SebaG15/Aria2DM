@@ -3,10 +3,12 @@ const DEFAULT_SETTINGS = {
   rpcSecret: "",
   intercept: true,
   minSizeMB: 0,
+  fileTypes: "",
   excludedDomains: "",
 };
 
-const MENU_ID = "ariaflow-download-link";
+const MENU_LINK = "ariaflow-download-link";
+const MENU_IMAGE = "ariaflow-download-image";
 
 async function getSettings() {
   const data = await chrome.storage.local.get(DEFAULT_SETTINGS);
@@ -26,13 +28,9 @@ async function rpcCall(method, params = []) {
       params: finalParams,
     }),
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = await response.json();
-  if (data.error) {
-    throw new Error(data.error.message || "Error RPC de aria2c");
-  }
+  if (data.error) throw new Error(data.error.message || "Error RPC de aria2c");
   return data.result;
 }
 
@@ -50,7 +48,11 @@ async function notify(title, message) {
 }
 
 async function sendToAria2(url, options = {}) {
-  const gid = await rpcCall("aria2.addUri", [[url], options]);
+  const merged = {
+    "user-agent": navigator.userAgent,
+    ...options,
+  };
+  const gid = await rpcCall("aria2.addUri", [[url], merged]);
   await updateBadge();
   return gid;
 }
@@ -81,13 +83,30 @@ function isExcludedDomain(url, excludedRaw) {
   }
 }
 
+function matchesFileType(url, filename, fileTypesRaw) {
+  if (!fileTypesRaw || !fileTypesRaw.trim()) return true;
+  const allowed = fileTypesRaw
+    .split(/[\n,\s]+/)
+    .map((e) => e.trim().toLowerCase().replace(/^\./, ""))
+    .filter(Boolean);
+  if (!allowed.length) return true;
+  const target = (filename || url.split("?")[0] || "").toLowerCase();
+  const ext = target.includes(".") ? target.split(".").pop() : "";
+  return allowed.includes(ext);
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   await chrome.storage.local.set(await getSettings());
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
-      id: MENU_ID,
-      title: "Descargar con AriaFlow (aria2c)",
+      id: MENU_LINK,
+      title: "Descargar enlace con AriaFlow",
       contexts: ["link"],
+    });
+    chrome.contextMenus.create({
+      id: MENU_IMAGE,
+      title: "Descargar imagen con AriaFlow",
+      contexts: ["image"],
     });
   });
   chrome.alarms.create("ariaflow-badge", { periodInMinutes: 0.5 });
@@ -95,20 +114,19 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === "ariaflow-badge") {
-    await updateBadge();
-  }
+  if (alarm.name === "ariaflow-badge") await updateBadge();
 });
 
 chrome.contextMenus.onClicked.addListener(async (info) => {
-  if (info.menuItemId !== MENU_ID || !info.linkUrl) return;
+  const url = info.menuItemId === MENU_IMAGE ? info.srcUrl : info.linkUrl;
+  if (!url) return;
   try {
     const opts = {};
     if (info.pageUrl) opts.referer = info.pageUrl;
-    await sendToAria2(info.linkUrl, opts);
-    await notify("AriaFlow", "Descarga enviada a aria2c.");
+    await sendToAria2(url, opts);
+    await notify("AriaFlow", "Descarga enviada al motor aria2c.");
   } catch (err) {
-    await notify("AriaFlow — Error", `No se pudo conectar con aria2c: ${err.message}`);
+    await notify("AriaFlow — Sin conexión", `Inicia AriaFlow en tu equipo (${err.message}).`);
   }
 });
 
@@ -120,23 +138,23 @@ chrome.downloads.onCreated.addListener(async (item) => {
   if (!url || !/^https?:\/\//i.test(url)) return;
   if (isExcludedDomain(url, settings.excludedDomains)) return;
 
+  const baseName = item.filename ? item.filename.split(/[\\/]/).pop() : "";
+  if (!matchesFileType(url, baseName, settings.fileTypes)) return;
+
   const minBytes = (Number(settings.minSizeMB) || 0) * 1024 * 1024;
   if (minBytes > 0 && item.totalBytes > 0 && item.totalBytes < minBytes) return;
 
   try {
     const opts = {};
-    if (item.filename) {
-      const base = item.filename.split(/[\\/]/).pop();
-      if (base) opts.out = base;
-    }
+    if (baseName) opts.out = baseName;
     if (item.referrer) opts.referer = item.referrer;
 
     await sendToAria2(url, opts);
     await chrome.downloads.cancel(item.id);
     await chrome.downloads.erase({ id: item.id });
-    await notify("AriaFlow", `Enviado a aria2c: ${opts.out || url}`);
+    await notify("AriaFlow", `Capturada con aria2c: ${baseName || url}`);
   } catch (err) {
-    console.warn("[AriaFlow] aria2c no disponible, se mantiene en Chrome:", err.message);
+    console.warn("[AriaFlow] aria2c no disponible:", err.message);
   }
 });
 
@@ -157,17 +175,18 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message.type === "getStatus") {
         const fields = [
           "gid", "status", "totalLength", "completedLength",
-          "downloadSpeed", "files", "bittorrent",
+          "downloadSpeed", "uploadSpeed", "connections", "files", "bittorrent",
         ];
-        const [stat, active, waiting] = await Promise.all([
+        const [stat, active, waiting, stopped] = await Promise.all([
           rpcCall("aria2.getGlobalStat"),
           rpcCall("aria2.tellActive", [fields]),
-          rpcCall("aria2.tellWaiting", [0, 20, fields]),
+          rpcCall("aria2.tellWaiting", [0, 30, fields]),
+          rpcCall("aria2.tellStopped", [0, 30, fields]),
         ]);
-        sendResponse({ ok: true, stat, items: [...active, ...waiting] });
+        sendResponse({ ok: true, stat, active, waiting, stopped });
         return;
       }
-      sendResponse({ ok: false, error: "Tipo de mensaje desconocido" });
+      sendResponse({ ok: false, error: "Mensaje desconocido" });
     } catch (err) {
       sendResponse({ ok: false, error: err.message });
     }

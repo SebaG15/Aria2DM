@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Configuración — AriaFlow</title>
+  <title>Configuración — AriaFlow Pro</title>
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
   <div class="card">
-    <h1>Configuración de AriaFlow</h1>
-    <p class="desc">Conecta la extensión de Chrome con el núcleo <code>aria2c</code> local.</p>
+    <h1>AriaFlow Pro — Configuración</h1>
+    <p class="desc">Conecta Chrome directamente al motor nativo <code>aria2c</code> (sin servidor web local).</p>
 
     <label>
       URL JSON-RPC de aria2c
@@ -28,6 +28,11 @@
     <label>
       Tamaño mínimo para interceptar (MB, 0 = todas)
       <input id="minSizeMB" type="number" min="0" step="1" />
+    </label>
+
+    <label>
+      Extensiones a capturar (separadas por coma, vacío = todas)
+      <input id="fileTypes" type="text" placeholder="zip, rar, 7z, iso, mp4, mkv, exe, dmg, deb, pdf" />
     </label>
 
     <label>

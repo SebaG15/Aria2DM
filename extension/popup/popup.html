@@ -7,32 +7,49 @@
 </head>
 <body>
   <header class="header">
-    <div class="title">
-      <span id="statusDot" class="dot offline"></span>
-      <strong>AriaFlow</strong>
+    <div class="brand">
+      <div class="logo">↓</div>
+      <div>
+        <div class="brand-name">AriaFlow <span class="pro-tag">PRO</span></div>
+        <div class="brand-sub"><span id="statusDot" class="dot offline"></span> <span id="statusText">Conectando...</span></div>
+      </div>
     </div>
-    <div class="header-actions">
-      <span id="globalSpeed" class="speed">0 B/s</span>
-      <button id="optionsBtn" class="icon-btn" title="Configuración">⚙</button>
+    <div class="speeds">
+      <span id="globalDown" class="speed-down">↓ 0 B/s</span>
+      <span id="globalUp" class="speed-up">↑ 0 B/s</span>
     </div>
   </header>
 
-  <section class="toggle-row">
-    <label class="switch-label" for="interceptToggle">
-      <span>Interceptar descargas</span>
+  <section class="controls-bar">
+    <label class="toggle-wrap" for="interceptToggle">
       <input id="interceptToggle" type="checkbox" />
+      <span class="slider"></span>
+      <span>Interceptar descargas</span>
     </label>
-    <button id="dashboardBtn" class="link-btn">Abrir panel</button>
+    <span id="activeBadge" class="pill">0 activas</span>
   </section>
 
   <section class="quick-add">
-    <input id="urlInput" type="url" placeholder="Pegar URL o magnet..." autocomplete="off" />
-    <button id="addBtn" class="btn-primary">+</button>
+    <input id="urlInput" type="url" placeholder="Pegar URL HTTP/HTTPS o enlace magnet..." autocomplete="off" />
+    <button id="addBtn" class="btn-add" title="Añadir descarga">+</button>
   </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="active">Activas</button>
+    <button class="tab" data-tab="waiting">En espera</button>
+    <button class="tab" data-tab="stopped">Finalizadas</button>
+  </nav>
 
   <main id="list" class="list">
     <div class="empty">Conectando con aria2c...</div>
   </main>
+
+  <footer class="footer">
+    <button id="resumeAllBtn" class="foot-btn">▶ Todo</button>
+    <button id="pauseAllBtn" class="foot-btn">⏸ Todo</button>
+    <button id="clearBtn" class="foot-btn">Limpiar</button>
+    <button id="optionsBtn" class="foot-btn accent">⚙ Ajustes</button>
+  </footer>
 
   <script src="popup.js"></script>
 </body>
