@@ -1,7 +1,7 @@
 ; Inno Setup script para generar Aria2DM-Setup.exe en Windows
 [Setup]
 AppName=Aria2DM
-AppVersion=1.0.0
+AppVersion=1.7.0
 AppPublisher=Aria2DM
 DefaultDirName={localappdata}\Aria2DM
 DefaultGroupName=Aria2DM

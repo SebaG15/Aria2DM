@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-pip3 install --upgrade pyinstaller --break-system-packages -v
+pip3 install --upgrade pyinstaller PyQt6 PyQt6-WebEngine --break-system-packages -v
 pyinstaller --noconfirm --onefile --windowed --name Aria2DM \
   --hidden-import PyQt6.QtWebSockets \
   desktop/ariaflow_qt.py

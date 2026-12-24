@@ -4,8 +4,10 @@ $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $Root
 
-pip install --upgrade pyinstaller
-pyinstaller --noconfirm --onefile --windowed --name Aria2DM desktop\ariaflow_gui.py
+pip install --upgrade pyinstaller PyQt6
+pyinstaller --noconfirm --onefile --windowed --name Aria2DM `
+  --hidden-import PyQt6.QtWebSockets `
+  desktop\ariaflow_qt.py
 
 $ISCC = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if (Test-Path $ISCC) {
