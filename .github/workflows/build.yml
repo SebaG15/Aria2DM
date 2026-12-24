@@ -1,4 +1,4 @@
-name: Build Aria2DM Qt6 C++
+name: Build Aria2DM
 
 on:
   workflow_dispatch:
@@ -13,42 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Qt 6.7.2
-        uses: jurplel/install-qt-action@v4
+      - uses: actions/setup-python@v5
         with:
-          version: '6.7.2'
-          modules: 'qtwebsockets'
-
-      - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake git
-
-      - name: Configure CMake
-        run: |
-          mkdir -p build && cd build
-          cmake .. -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: |
-          cd build
-          make -j$(nproc)
-
-      - name: Deploy Qt (windeployqt not needed on Linux)
-        run: |
-          echo "Linux build complete - no deploy needed"
-
-      - name: Package .deb
-        run: |
-          mkdir -p dist
-          # Create a simple .deb package
-          fakeroot dpkg-deb --build ./src/aria2dm_app dist/aria2dm_1.7.0_amd64.deb || true
+          python-version: "3.12"
+      - name: Build .deb
+        run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: Aria2DM-Linux-Qt6
           path: |
-            build/Aria2DM
             dist/aria2dm_1.7.0_amd64.deb
 
   build-windows:
@@ -57,46 +31,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Qt 6.7.2
-        uses: jurplel/install-qt-action@v4
+      - uses: actions/setup-python@v5
         with:
-          version: '6.7.2'
-          arch: 'win64_msvc2019_64'
-          modules: 'qtwebsockets'
-
-      - name: Install Inno Setup (for installer)
-        run: choco install innosetup -y || scoop install innosetup || true
-
-      - name: Configure CMake
-        shell: bash
-        run: |
-          mkdir -p build
-          cmake -B build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        shell: bash
-        run: |
-          cmake --build build --config Release
-
-      - name: Deploy Qt with windeployqt
-        shell: bash
-        run: |
-          WINDEPLOYQT="$(find "$RUNNER_TEMP/../../Qt" -type f -iname windeployqt.exe -print -quit)"
-          if [ -n "$WINDEPLOYQT" ]; then
-            "$WINDEPLOYQT" --install-to ./build build/Release/Aria2DM.exe || true
-          fi
-
-      - name: Create installer
-        shell: bash
-        run: |
-          echo "Windows installer creation placeholder"
-          # Would use Inno Setup here
+          python-version: "3.12"
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build installer
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
 
       - uses: actions/upload-artifact@v4
         with:
           name: Aria2DM-Windows-Qt6
           path: |
-            build/Aria2DM.exe
             dist/Aria2DM-Setup.exe
 
   build-macos:
@@ -105,34 +52,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Qt 6.7.2
-        uses: jurplel/install-qt-action@v4
+      - uses: actions/setup-python@v5
         with:
-          version: '6.7.2'
-          arch: 'clang_64'
-          modules: 'qtsvg qtwebsockets'
-
-      - name: Configure CMake
-        run: |
-          mkdir -p build
-          cmake -B build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: |
-          cmake --build build --config Release
-
-      - name: Deploy Qt with macdeployqt
-        run: |
-          # macdeployqt comes with Qt
-          macdeployqt - verbose=1 build/Aria2DM.app || true
-
-      - name: Create DMG
-        run: |
-          echo "macOS DMG creation placeholder"
+          python-version: "3.12"
+      - name: Build DMG
+        run: chmod +x packaging/macos/build.sh && ./packaging/macos/build.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: Aria2DM-macOS-Qt6
           path: |
-            build/Aria2DM
             dist/Aria2DM.dmg

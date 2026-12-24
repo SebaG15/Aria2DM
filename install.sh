@@ -23,7 +23,7 @@ mkdir -p "$INSTALL_DIR" "$BIN_DIR"
 rm -rf "$INSTALL_DIR/desktop" "$INSTALL_DIR/extension"
 cp -r "$SRC_DIR/desktop" "$INSTALL_DIR/desktop"
 cp -r "$SRC_DIR/extension" "$INSTALL_DIR/extension"
-chmod +x "$INSTALL_DIR/desktop/start.sh" "$INSTALL_DIR/desktop/aria2dm.py" "$INSTALL_DIR/desktop/install_aria2.sh"
+chmod +x "$INSTALL_DIR/desktop/start.sh" "$INSTALL_DIR/desktop/start_qt.sh" "$INSTALL_DIR/desktop/aria2dm_qt.py" "$INSTALL_DIR/desktop/install_aria2.sh"
 
 # 4. Crear comando global 'aria2dm'
 cat > "$BIN_DIR/aria2dm" <<EOF
@@ -41,7 +41,7 @@ if [[ "$OS" == "Linux" ]]; then
 Type=Application
 Name=Aria2DM
 Comment=Descargador de archivos con aria2c
-Exec=$INSTALL_DIR/desktop/start.sh
+Exec=$INSTALL_DIR/desktop/start_qt.sh
 Icon=$INSTALL_DIR/extension/icons/icon-128.png
 Terminal=false
 Categories=Network;Utility;

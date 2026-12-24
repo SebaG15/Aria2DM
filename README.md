@@ -8,6 +8,7 @@ Descargador de archivos rápido y ligero para **Linux**, **macOS** y **Windows**
 aria2dm/
 ├── desktop/
 │   ├── aria2dm.py        # Gestor del demonio aria2c y servidor de panel local
+│   ├── aria2dm_qt.py     # Aplicación de escritorio Qt nativa
 │   ├── start.sh           # Lanzador para Linux y macOS
 │   ├── start.bat          # Lanzador para Windows
 │   ├── install_aria2.sh   # Instalador de aria2 para Linux y macOS
@@ -63,10 +64,10 @@ Al iniciar:
 
 - La configuración se almacena en `~/.aria2dm/config.json`.
 
-### Opciones de línea de comandos
+### Inicio directo
 
 ```
-python3 desktop/aria2dm.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --secret MI_TOKEN
+python3 desktop/aria2dm_qt.py
 ```
 
 ## 3. Extensión de Chrome
@@ -144,7 +145,7 @@ docker run -v $(pwd)/aria2dm:/app aria2dm/desktop/start.sh   # en un contenedor 
 
 ### Backend y API
 
-- **`desktop/aria2dm.py`**: mismo API JSON-RPC, ahora con soporte de configuración (`~/.aria2dm/config.json`).
+- **`desktop/aria2dm_qt.py`**: interfaz Qt nativa, API JSON-RPC y configuración (`~/.aria2dm/config.json`).
 - **`extension/service-worker.js`**: mismo RPC, con manejo de nuevas claves (`aria2dm-*` hacia atrás).
 - **Compatibilidad**: corre sobre `aria2c` 1.37+.
 
