@@ -38,9 +38,9 @@ jobs:
           # These queries validate the Qt version, architecture, and requested modules.
           python -m aqt list-qt linux desktop --arch 6.7.2
           python -m aqt list-qt linux desktop --modules 6.7.2 linux_gcc_64
-          # Dry-run the exact install combination without downloading or extracting Qt.
+          # qtsvg is absent from 6.7.2's add-on list; dry-run only the available add-on.
           python -m aqt install-qt linux desktop 6.7.2 linux_gcc_64 \
-            --modules qtsvg qtwebsockets --dry-run
+            --modules qtwebsockets --dry-run
 
       - name: Install Qt 6.7.2
         uses: jurplel/install-qt-action@v4
@@ -51,7 +51,7 @@ jobs:
           arch: 'linux_gcc_64'
           aqtversion: '==3.3.0'
           setup-python: false
-          modules: 'qtsvg qtwebsockets'
+          modules: 'qtwebsockets'
 
       - name: Install build tools
         run: |
