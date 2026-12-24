@@ -2,52 +2,50 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$ROOT"
+VERSION="1.7.1"
+PACKAGE="aria2dm_${VERSION}_amd64"
+PKG_DIR="$ROOT/dist/$PACKAGE"
 
-pip3 install --upgrade pyinstaller PyQt6 PyQt6-WebEngine --break-system-packages -v
-pyinstaller --noconfirm --onefile --windowed --name Aria2DM \
-  --hidden-import PyQt6.QtWebSockets \
-  desktop/aria2dm_qt.py
-
-PKG_DIR="$ROOT/dist/aria2dm_1.7.0_amd64"
 rm -rf "$PKG_DIR"
-mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/local/bin" "$PKG_DIR/usr/share/applications" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps" "$PKG_DIR/usr/share/aria2dm"
+mkdir -p \
+  "$PKG_DIR/DEBIAN" \
+  "$PKG_DIR/usr/bin" \
+  "$PKG_DIR/usr/share/applications" \
+  "$PKG_DIR/usr/share/icons/hicolor/128x128/apps" \
+  "$PKG_DIR/usr/share/aria2dm"
 
 cat > "$PKG_DIR/DEBIAN/control" <<EOF
 Package: aria2dm
-Version: 1.7.0
+Version: $VERSION
 Section: net
 Priority: optional
 Architecture: amd64
-Depends: aria2, python3, python3-pyqt6, python3-pyqt6.qtwebsockets, python3-pip
+Depends: aria2, python3 (>= 3.10), python3-pyqt6, python3-pyqt6.qtsvg, python3-pyqt6.qtwebsockets
 Maintainer: Aria2DM
 Description: Descargador de archivos nativo con aria2c y extension para Chrome
- - Motor híbrido para descargar videos de yt-dlp + aria2c + ffmpeg
- - Barra de progreso segmentada estilo IDM usando el bitfield de aria2
- - Categorización automática de descargas con detección previa de metadata
- - Extension de Chrome con soporte completo de cookies y reintentos
- - Eventos en tiempo real por WebSocket y puente Native Messaging
- - Monitor de portapapeles y bandeja del sistema con actualización automática de conexiones
+ - Aplicación de escritorio Qt para Debian y Ubuntu de 64 bits
 EOF
 
-cp "$ROOT/dist/Aria2DM" "$PKG_DIR/usr/local/bin/aria2dm"
-chmod +x "$PKG_DIR/usr/local/bin/aria2dm"
-cp "$ROOT/extension/icons/icon-128.png" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps/aria2dm.png"
+cp -r "$ROOT/desktop" "$PKG_DIR/usr/share/aria2dm/desktop"
 cp -r "$ROOT/extension" "$PKG_DIR/usr/share/aria2dm/extension"
-cp "$ROOT/desktop/bridge.py" "$PKG_DIR/usr/share/aria2dm/bridge.py"
-cp "$ROOT/desktop/install_native_host.sh" "$PKG_DIR/usr/share/aria2dm/install_native_host.sh"
-chmod +x "$PKG_DIR/usr/share/aria2dm/bridge.py" "$PKG_DIR/usr/share/aria2dm/install_native_host.sh"
+cp "$ROOT/extension/icons/icon-128.png" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps/aria2dm.png"
 
-cat > "$PKG_DIR/usr/share/applications/aria2dm.desktop" <<EOF
+cat > "$PKG_DIR/usr/bin/aria2dm" <<'EOF'
+#!/bin/sh
+exec /usr/bin/python3 /usr/share/aria2dm/desktop/aria2dm_qt.py "$@"
+EOF
+chmod 755 "$PKG_DIR/usr/bin/aria2dm"
+
+cat > "$PKG_DIR/usr/share/applications/aria2dm.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Aria2DM - Aria2 Download Manager
-Comment=Descargador de archivos con aria2c + yt-dlp + ffmpeg, categoría automática y barra de progreso segmentada estilo IDM
-Exec=/usr/local/bin/aria2dm
+Comment=Descargador de archivos con aria2c
+Exec=aria2dm
 Icon=aria2dm
 Terminal=false
 Categories=Network;Utility;
 EOF
 
-dpkg-deb --build "$PKG_DIR"
-echo "Paquete .deb generado en: $ROOT/dist/aria2dm_1.7.0_amd64.deb"
+dpkg-deb --root-owner-group --build "$PKG_DIR" "$ROOT/dist/${PACKAGE}.deb"
+echo "Paquete .deb generado en: $ROOT/dist/${PACKAGE}.deb"
