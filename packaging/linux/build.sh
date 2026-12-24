@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-VERSION="1.7.1"
+VERSION="1.7.2"
 PACKAGE="aria2dm_${VERSION}_amd64"
 PKG_DIR="$ROOT/dist/$PACKAGE"
 

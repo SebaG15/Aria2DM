@@ -33,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Aria2DM-Linux-Debian-amd64
-          path: dist/aria2dm_1.7.1_amd64.deb
+          path: dist/aria2dm_1.7.2_amd64.deb
 
   build-macos:
     runs-on: macos-latest

@@ -35,10 +35,10 @@ aria2dm/
 
 El paquete `.deb` amd64 usa Python y Qt del sistema en lugar de incluir un ejecutable compilado para una CPU concreta. Está dirigido a versiones mantenidas de Debian 12 o posterior y Ubuntu 22.04 o posterior, incluidos sus derivados compatibles con amd64.
 
-Descarga [aria2dm_1.7.1_amd64.deb](packaging/linux/aria2dm_1.7.1_amd64.deb) y ábrelo con el instalador de software de tu escritorio; también puedes instalarlo desde una terminal:
+Descarga [aria2dm_1.7.2_amd64.deb](packaging/linux/aria2dm_1.7.2_amd64.deb) y ábrelo con el instalador de software de tu escritorio; también puedes instalarlo desde una terminal:
 
 ```bash
-sudo apt install ./aria2dm_1.7.1_amd64.deb
+sudo apt install ./aria2dm_1.7.2_amd64.deb
 ```
 
 El gestor de paquetes instala las dependencias. Después, abre **Aria2DM** desde el menú de aplicaciones.
@@ -112,11 +112,11 @@ python3 desktop/aria2dm_qt.py
 
 1. **Reinstala el paquete .deb**
    ```bash
-   sudo apt install ~/Escritorio/aria2dm_1.7.1_amd64.deb
+   sudo apt install ~/Escritorio/aria2dm_1.7.2_amd64.deb
    ```
 
 2. **Elimina copias viejas** (si las hay)
-   - En Escritorio, conserva el paquete más reciente: `aria2dm_1.7.1_amd64.deb`.
+   - En Escritorio, conserva el paquete más reciente: `aria2dm_1.7.2_amd64.deb`.
 
 3. **Actualiza la extensión en Chrome**
    - Abre `chrome://extensions/`

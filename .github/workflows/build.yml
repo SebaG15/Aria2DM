@@ -18,7 +18,7 @@ jobs:
         with:
           name: Aria2DM-Linux-Debian-amd64
           path: |
-            dist/aria2dm_1.7.1_amd64.deb
+            dist/aria2dm_1.7.2_amd64.deb
 
   build-windows:
     runs-on: windows-latest
