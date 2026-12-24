@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build source-based .deb
-        run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
+        run: chmod +x packaging/linux/build.sh && python3 -m unittest discover -s tests -v && ./packaging/linux/build.sh
 
       - uses: actions/upload-artifact@v4
         with:

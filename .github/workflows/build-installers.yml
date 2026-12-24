@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build source-based Aria2DM .deb
-        run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
+        run: chmod +x packaging/linux/build.sh && python3 -m unittest discover -s tests -v && ./packaging/linux/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Aria2DM-Linux-Debian-amd64

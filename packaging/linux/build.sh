@@ -28,6 +28,7 @@ EOF
 
 cp -r "$ROOT/desktop" "$PKG_DIR/usr/share/aria2dm/desktop"
 cp -r "$ROOT/extension" "$PKG_DIR/usr/share/aria2dm/extension"
+find "$PKG_DIR/usr/share/aria2dm" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 cp "$ROOT/extension/icons/icon-128.png" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps/aria2dm.png"
 
 cat > "$PKG_DIR/usr/bin/aria2dm" <<'EOF'

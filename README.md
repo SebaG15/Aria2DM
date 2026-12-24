@@ -43,6 +43,8 @@ sudo apt install ./aria2dm_1.7.1_amd64.deb
 
 El gestor de paquetes instala las dependencias. Después, abre **Aria2DM** desde el menú de aplicaciones.
 
+Al abrir, la lista muestra descargas activas, en espera y pausadas. Las descargas anteriores siguen disponibles en **Todas**, **Completadas** y **Con error**; no se borran ni sus archivos ni el historial de aria2.
+
 ### Instalar `aria2c`
 
 - **Linux / macOS:**

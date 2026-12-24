@@ -48,6 +48,7 @@ from PyQt6.QtSvg import QSvgRenderer
 from rpc_client import load_config, save_config, is_aria2_running, build_aria2_command, _make_rpc_call
 from dialogs import DownloadDetailDialog, BatchDialog, LimitDialog, OptionsDialog, PropertiesDialog
 from ws_client import AriaWebSocketClient
+from download_filters import matches_status_filter
 
 # Segmented Progress Bar widget (Fase 3 - IDM style progress visualization)
 import sys
@@ -386,7 +387,7 @@ class MainWindow(QMainWindow):
                 _time.sleep(2)
 
         self.all_items = []
-        self.current_filter = "Todas"
+        self.current_filter = "Activas"
         self.search_query = ""
 
         self.ws_client = None
@@ -532,13 +533,14 @@ class MainWindow(QMainWindow):
         root_estado = QTreeWidgetItem(["Estado"])
         root_estado.setFlags(Qt.ItemFlag.ItemIsEnabled)
         self.item_all = QTreeWidgetItem(["Todas (0)"])
+        self.item_ongoing = QTreeWidgetItem(["Activas (0)"])
         self.item_active = QTreeWidgetItem(["Descargando (0)"])
         self.item_waiting = QTreeWidgetItem(["En espera (0)"])
         self.item_paused = QTreeWidgetItem(["Pausadas (0)"])
         self.item_complete = QTreeWidgetItem(["Completadas (0)"])
         self.item_error = QTreeWidgetItem(["Con error (0)"])
         
-        for it in (self.item_all, self.item_active, self.item_waiting, self.item_paused, self.item_complete, self.item_error):
+        for it in (self.item_all, self.item_ongoing, self.item_active, self.item_waiting, self.item_paused, self.item_complete, self.item_error):
             root_estado.addChild(it)
 
         root_cats = QTreeWidgetItem(["Categorías"])
@@ -552,6 +554,7 @@ class MainWindow(QMainWindow):
         self.tree.addTopLevelItem(root_estado)
         self.tree.addTopLevelItem(root_cats)
         self.tree.expandAll()
+        self.tree.setCurrentItem(self.item_ongoing)
         self.tree.itemClicked.connect(self._on_tree_click)
         splitter.addWidget(self.tree)
 
@@ -1033,6 +1036,10 @@ class MainWindow(QMainWindow):
 
     def _update_tree_counts(self):
         c_all = len(self.all_items)
+        c_ongoing = sum(
+            1 for x in self.all_items
+            if matches_status_filter("Activas", x.get("status"))
+        )
         c_active = sum(1 for x in self.all_items if x.get("status") == "active")
         c_waiting = sum(1 for x in self.all_items if x.get("status") == "waiting")
         c_paused = sum(1 for x in self.all_items if x.get("status") == "paused")
@@ -1040,6 +1047,7 @@ class MainWindow(QMainWindow):
         c_error = sum(1 for x in self.all_items if x.get("status") == "error")
 
         self.item_all.setText(0, f"Todas ({c_all})")
+        self.item_ongoing.setText(0, f"Activas ({c_ongoing})")
         self.item_active.setText(0, f"Descargando ({c_active})")
         self.item_waiting.setText(0, f"En espera ({c_waiting})")
         self.item_paused.setText(0, f"Pausadas ({c_paused})")
@@ -1066,15 +1074,7 @@ class MainWindow(QMainWindow):
             match_filter = False
             if self.current_filter == "Todas":
                 match_filter = True
-            elif self.current_filter == "Descargando" and status == "active":
-                match_filter = True
-            elif self.current_filter == "En espera" and status == "waiting":
-                match_filter = True
-            elif self.current_filter == "Pausadas" and status == "paused":
-                match_filter = True
-            elif self.current_filter == "Completadas" and status == "complete":
-                match_filter = True
-            elif self.current_filter == "Con error" and status == "error":
+            elif matches_status_filter(self.current_filter, status):
                 match_filter = True
             elif self.current_filter in CATEGORY_EXTS and cat == self.current_filter:
                 match_filter = True
