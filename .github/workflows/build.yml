@@ -16,8 +16,8 @@ jobs:
       - name: Install Qt 6.7.2
         uses: jurplel/install-qt-action@v4
         with:
-          qt-version: '6.7.2'
-          modules: 'core gui widgets network svg websockets'
+          version: '6.7.2'
+          modules: 'qtsvg qtwebsockets'
 
       - name: Install build tools
         run: |
@@ -60,8 +60,9 @@ jobs:
       - name: Install Qt 6.7.2
         uses: jurplel/install-qt-action@v4
         with:
-          qt-version: '6.7.2'
-          modules: 'core gui widgets network svg websockets'
+          version: '6.7.2'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtsvg qtwebsockets'
 
       - name: Install Inno Setup (for installer)
         run: choco install innosetup -y || scoop install innosetup || true
@@ -104,8 +105,9 @@ jobs:
       - name: Install Qt 6.7.2
         uses: jurplel/install-qt-action@v4
         with:
-          qt-version: '6.7.2'
-          modules: 'core gui widgets network svg websockets'
+          version: '6.7.2'
+          arch: 'clang_64'
+          modules: 'qtsvg qtwebsockets'
 
       - name: Configure CMake
         run: |
