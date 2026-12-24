@@ -2,86 +2,97 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aria2DM</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <header class="header">
-    <div class="brand">
+  <div class="popup-body">
+    <!-- Cabecera: logo + estado + toggle -->
+    <header class="header">
       <div class="logo-ring">
-        <img src="../icons/icon-48.png" alt="Aria2DM" class="logo-img" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4l10 8-10 8v-4"/><circle cx="12" cy="12" r="10"/></svg>
       </div>
       <div>
-        <div class="brand-name">Aria2DM <span class="badge-dm">PRO</span></div>
-        <div class="brand-sub"><span id="statusDot" class="dot offline"></span><span id="statusText">Conectando...</span></div>
+        <div class="brand-name">Aria2DM</div>
+        <div class="brand-sub">
+          <span id="statusDot" class="dot offline"></span>
+          <span id="statusText">Conectando...</span>
+        </div>
+      
+    <svg id="sparkSvg" viewBox="0 0 110 28" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path id="sparkArea" fill="url(#sparkFill)" d="" />
+      <path id="sparkLine" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" d="" />
+    </svg>
+    </div>
+    </header>
+
+    <!-- Estadísticas rápidas -->
+    <section class="stats-strip">
+      <div class="stat">
+        <span class="stat-label">Descarga</span>
+        <span id="globalDown" class="stat-val cyan">0 B/s</span>
       </div>
-    </div>
-    <div class="spark-box">
-      <svg id="sparkSvg" viewBox="0 0 110 28" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path id="sparkArea" fill="url(#sparkFill)" d="" />
-        <path id="sparkLine" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" d="" />
-      </svg>
-    </div>
-  </header>
+      <div class="stat">
+        <span class="stat-label">Subida</span>
+        <span id="globalUp" class="stat-val">0 B/s</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Activas / Cola</span>
+        <span id="activeBadge" class="stat-val blue">0 / 0</span>
+      </div>
+    </section>
 
-  <section class="stats-strip">
-    <div class="stat">
-      <span class="stat-label">Descarga</span>
-      <span id="globalDown" class="stat-val cyan">0 B/s</span>
+    <!-- Interruptor de interceptación -->
+    <section class="controls-bar">
+      <label class="toggle-wrap" for="interceptToggle">
+        <input id="interceptToggle" type="checkbox" />
+        <span class="slider"></span>
+        <span>Interceptar descargas de Chrome</span>
+      </label>
+    </section>
+
+    <!-- Formulario rápido: URL / magnet -->
+    <section class="quick-add">
+      <input id="urlInput" type="url" placeholder="Pegar URL HTTP/HTTPS o magnet..." autocomplete="off" />
+      <button id="addBtn" class="btn-add" title="Añadir descarga">+</button>
+      <button id="pasteBtn" class="btn-icon" title="Pegar del portapapeles">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>
+      </button>
+    </section>
+
+    <!-- Pestañas de lista -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="active">Activas <span id="cntActive" class="tab-cnt">0</span></button>
+      <button class="tab" data-tab="waiting">En cola <span id="cntWaiting" class="tab-cnt">0</span></button>
+      <button class="tab" data-tab="stopped">Finalizadas <span id="cntStopped" class="tab-cnt">0</span></button>
+    </nav>
+
+    <!-- Barra de búsqueda (opcional) -->
+    <div class="search-wrap" id="searchWrap">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="Filtrar descargas..." autocomplete="off" />
     </div>
-    <div class="stat">
-      <span class="stat-label">Subida</span>
-      <span id="globalUp" class="stat-val">0 B/s</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Activas / Cola</span>
-      <span id="activeBadge" class="stat-val blue">0 / 0</span>
-    </div>
-  </section>
 
-  <section class="controls-bar">
-    <label class="toggle-wrap" for="interceptToggle">
-      <input id="interceptToggle" type="checkbox" />
-      <span class="slider"></span>
-      <span>Interceptar descargas de Chrome</span>
-    </label>
-  </section>
+    <!-- Lista de descargas -->
+    <main id="list" class="list">
+      <div class="empty">Conectando con aria2c...</div>
+    </main>
 
-  <section class="quick-add">
-    <input id="urlInput" type="url" placeholder="Pegar URL HTTP/HTTPS o magnet..." autocomplete="off" />
-    <button id="pasteBtn" class="btn-icon" title="Pegar del portapapeles">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>
-    </button>
-    <button id="addBtn" class="btn-add" title="Añadir descarga">+</button>
-  </section>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="active">Activas <span id="cntActive" class="tab-cnt">0</span></button>
-    <button class="tab" data-tab="waiting">En cola <span id="cntWaiting" class="tab-cnt">0</span></button>
-    <button class="tab" data-tab="stopped">Finalizadas <span id="cntStopped" class="tab-cnt">0</span></button>
-  </nav>
-
-  <div class="search-wrap" id="searchWrap">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="searchInput" type="text" placeholder="Filtrar descargas..." autocomplete="off" />
+    <!-- Footer: acciones + abrir panel -->
+    <footer class="footer">
+      <button id="resumeAllBtn" class="foot-btn" title="Reanudar todas">▶ Todo</button>
+      <button id="pauseAllBtn" class="foot-btn" title="Pausar todas">⏸ Todo</button>
+      <button id="clearBtn" class="foot-btn" title="Limpiar finalizadas">Limpiar</button>
+      <button id="optionsBtn" class="foot-btn accent" title="Configuración">⚙ Ajustes</button>
+    </footer>
   </div>
-
-  <main id="list" class="list">
-    <div class="empty">Conectando con aria2c...</div>
-  </main>
-
-  <footer class="footer">
-    <button id="resumeAllBtn" class="foot-btn" title="Reanudar todas">▶ Todo</button>
-    <button id="pauseAllBtn" class="foot-btn" title="Pausar todas">⏸ Todo</button>
-    <button id="clearBtn" class="foot-btn" title="Limpiar finalizadas">Limpiar</button>
-    <button id="optionsBtn" class="foot-btn accent" title="Configuración">⚙ Ajustes</button>
-  </footer>
 
   <script src="popup.js"></script>
 </body>

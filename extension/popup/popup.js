@@ -85,8 +85,8 @@ function updateSparkline(speed) {
   ]);
   const lineD = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   const areaD = `${lineD} L${w},${h} L0,${h} Z`;
-  sparkLine.setAttribute("d", lineD);
-  sparkArea.setAttribute("d", areaD);
+  if (sparkLine) sparkLine.setAttribute("d", lineD);
+  if (sparkArea) sparkArea.setAttribute("d", areaD);
 }
 
 function renderList() {

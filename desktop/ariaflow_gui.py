@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Aria2DM (Aria2 Download Manager) — 100% Native Desktop App powered by aria2c.
+Aria2 Download Manager (Aria2 Download Manager) — 100% Native Desktop App powered by aria2c.
 No local web server required: communicates directly with aria2c JSON-RPC.
 Supports Linux, macOS, and Windows using Python's built-in tkinter.
 """
@@ -19,8 +19,8 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = Path.home() / ".ariaflow" / "config.json"
-DEFAULT_DIR = Path.home() / "Downloads" / "Aria2DM"
+CONFIG_PATH = Path.home() / ".aria2dm" / "config.json"
+DEFAULT_DIR = Path.home() / "Downloads" / "Aria2 Download Manager"
 
 CATEGORY_EXTS = {
     "Documentos": {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".epub", ".rtf", ".odt"},
@@ -134,17 +134,17 @@ def find_extension_dir() -> Path | None:
 
     system = platform.system()
     if system == "Windows":
-        candidates.append(Path(os.environ.get("LOCALAPPDATA", "")) / "Aria2DM" / "extension")
+        candidates.append(Path(os.environ.get("LOCALAPPDATA", "")) / "Aria2 Download Manager" / "extension")
     elif system == "Darwin":
         candidates.extend([
-            Path("/Applications/Aria2DM.app/Contents/Resources/extension"),
-            Path.home() / ".local/share/ariaflow/extension",
+            Path("/Applications/Aria2 Download Manager.app/Contents/Resources/extension"),
+            Path.home() / ".local/share/aria2dm/extension",
         ])
     else:
         candidates.extend([
-            Path("/usr/share/ariaflow/extension"),
             Path("/usr/share/aria2dm/extension"),
-            Path.home() / ".local/share/ariaflow/extension",
+            Path("/usr/share/aria2dm/extension"),
+            Path.home() / ".local/share/aria2dm/extension",
         ])
 
     for path in candidates:
@@ -275,14 +275,14 @@ def make_hover_button(parent, text, command, bg, hover_bg, fg="#ffffff", bold=Fa
 
 
 class ChromeExtensionDialog(tk.Toplevel):
-    """Guided installer dialog for adding the Aria2DM extension to Chrome."""
+    """Guided installer dialog for adding the Aria2 Download Manager extension to Chrome."""
 
     def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
         self.ext_dir = find_extension_dir()
 
-        self.title("Agregar extensión a Chrome — Aria2DM")
+        self.title("Agregar extensión a Chrome — Aria2 Download Manager")
         self.geometry("580x440")
         self.resizable(False, False)
         self.configure(bg=COLORS["surface"])
@@ -302,7 +302,7 @@ class ChromeExtensionDialog(tk.Toplevel):
 
         hero_txt = tk.Frame(hero, bg=COLORS["sidebar"])
         hero_txt.pack(side="left", fill="x", expand=True)
-        tk.Label(hero_txt, text="Extensión Aria2DM para Google Chrome",
+        tk.Label(hero_txt, text="Extensión Aria2 Download Manager para Google Chrome",
                  font=ui_font(13, True), fg=COLORS["text"], bg=COLORS["sidebar"]).pack(anchor="w")
         tk.Label(hero_txt, text="Captura descargas automáticamente y contrólalas desde el navegador.",
                  font=ui_font(9), fg=COLORS["muted"], bg=COLORS["sidebar"]).pack(anchor="w", pady=(2, 0))
@@ -395,7 +395,7 @@ class ChromeExtensionDialog(tk.Toplevel):
                 parent=self,
             )
             return
-        profile_dir = Path.home() / ".ariaflow" / "chrome-profile"
+        profile_dir = Path.home() / ".aria2dm" / "chrome-profile"
         profile_dir.mkdir(parents=True, exist_ok=True)
         cmd = [
             chrome,
@@ -411,14 +411,14 @@ class ChromeExtensionDialog(tk.Toplevel):
                 pass
 
         threading.Thread(target=_run, daemon=True).start()
-        self.feedback_var.set("Chrome iniciado con la extensión Aria2DM precargada.")
+        self.feedback_var.set("Chrome iniciado con la extensión Aria2 Download Manager precargada.")
 
 
 class AddDownloadDialog(tk.Toplevel):
     def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
-        self.title("Añadir nueva descarga — Aria2DM")
+        self.title("Añadir nueva descarga — Aria2 Download Manager")
         self.geometry("560x390")
         self.resizable(False, False)
         self.configure(bg=COLORS["surface"])
@@ -532,7 +532,7 @@ class BatchDialog(tk.Toplevel):
     def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
-        self.title("Descarga por lotes — Aria2DM")
+        self.title("Descarga por lotes — Aria2 Download Manager")
         self.geometry("580x400")
         self.configure(bg=COLORS["surface"])
         self.transient(parent)
@@ -588,7 +588,7 @@ class SettingsDialog(tk.Toplevel):
     def __init__(self, parent: "Aria2DMApp"):
         super().__init__(parent)
         self.parent = parent
-        self.title("Ajustes — Aria2DM")
+        self.title("Ajustes — Aria2 Download Manager")
         self.geometry("480x420")
         self.resizable(False, False)
         self.configure(bg=COLORS["surface"])
@@ -655,7 +655,7 @@ class SettingsDialog(tk.Toplevel):
 class Aria2DMApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Aria2 Download Manager (Aria2DM)")
+        self.title("Aria2 Download Manager (Aria2 Download Manager)")
         self.geometry("1200x720")
         self.minsize(960, 560)
         self.configure(bg=COLORS["bg"])
@@ -756,7 +756,7 @@ class Aria2DMApp(tk.Tk):
                      width=2, pady=1).pack(side="left", padx=(0, 8))
         brand_text = tk.Frame(brand, bg=COLORS["sidebar"])
         brand_text.pack(side="left")
-        tk.Label(brand_text, text="Aria2DM", font=ui_font(13, True),
+        tk.Label(brand_text, text="Aria2 Download Manager", font=ui_font(13, True),
                  fg=COLORS["text"], bg=COLORS["sidebar"]).pack(anchor="w")
         tk.Label(brand_text, text="DOWNLOAD MANAGER", font=ui_font(6, True),
                  fg=COLORS["cyan"], bg=COLORS["sidebar"]).pack(anchor="w")

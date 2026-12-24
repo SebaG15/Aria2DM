@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 pip3 install --upgrade pyinstaller
-pyinstaller --noconfirm --windowed --name Aria2DM desktop/ariaflow_gui.py
+pyinstaller --noconfirm --windowed --name Aria2DM desktop/aria2dm_gui.py
 
 DMG_STAGE="$ROOT/dist/dmg_stage"
 rm -rf "$DMG_STAGE" "$ROOT/dist/Aria2DM.dmg"

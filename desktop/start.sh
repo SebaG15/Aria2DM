@@ -11,4 +11,4 @@ if ! command -v aria2c >/dev/null 2>&1; then
   echo "AVISO: aria2c no está en el PATH. Ejecuta ./install_aria2.sh para instalarlo."
 fi
 
-exec python3 "$SCRIPT_DIR/ariaflow.py" "$@"
+exec python3 "$SCRIPT_DIR/aria2dm.py" "$@"

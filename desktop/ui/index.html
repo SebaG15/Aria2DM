@@ -3,33 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aria2 Download Manager (Aria2DM)</title>
+  <title>Aria2DM - Descargas</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
+    <!-- Top toolbar: status + quick actions -->
     <header class="topbar">
       <div class="brand">
         <div class="logo">↓</div>
         <div>
-          <h1>Aria2DM</h1>
-          <span class="subtitle">Núcleo aria2c · Linux / macOS / Windows</span>
+          <h1>Aria2 Download Manager</h1>
+          <span class="subtitle">Núcleo aria2c · Multiplataforma</span>
         </div>
       </div>
+
+      <div class="status">
+        <span class="dot offline" id="statusDot"></span>
+        <span class="text" id="statusText">Conectando...</span>
+      </div>
+
       <div class="stats">
-        <div class="stat-pill"><span id="statusDot" class="dot offline"></span><span id="statusText">Conectando...</span></div>
-        <div class="stat-pill">↓ <strong id="globalDown">0 B/s</strong></div>
-        <div class="stat-pill">↑ <strong id="globalUp">0 B/s</strong></div>
-        <div class="stat-pill">Activas: <strong id="activeCount">0</strong></div>
+        <div class="stat-pill">
+          <span>↓ <strong id="globalDown">0 B/s</strong></span>
+        </div>
+        <div class="stat-pill">
+          <span>↑ <strong id="globalUp">0 B/s</strong></span>
+        </div>
+        <div class="stat-pill">
+          <span>Activas: <strong id="activeCount">0</strong></span>
+        </div>
       </div>
     </header>
 
+    <!-- Quick add bar -->
     <section class="add-bar">
       <input id="urlInput" type="url" placeholder="Pega una URL HTTP/HTTPS o enlace magnet..." autocomplete="off" />
-      <input id="filenameInput" type="text" placeholder="Nombre opcional (ej. archivo.iso)" autocomplete="off" />
+      <input id="filenameInput" type="text" placeholder="Nombre opcional" autocomplete="off" />
       <button id="addBtn" class="btn primary">+ Descargar</button>
     </section>
 
+    <!-- Toolbar with filters -->
     <section class="toolbar">
       <div class="tabs">
         <button class="tab active" data-filter="all">Todas</button>
@@ -44,15 +58,16 @@
       </div>
     </section>
 
-    <main id="downloadList" class="download-list">
-      <div class="empty-state">No hay descargas todavía. Pega un enlace arriba o usa la extensión de Chrome.</div>
-    </main>
+    <!-- Download list -->
+    <main id="downloadList" class="download-list"></main>
 
+    <!-- Footer -->
     <footer class="footer">
       <span>Carpeta: <code id="downloadDir">-</code></span>
       <span>RPC: <code id="rpcUrl">-</code></span>
     </footer>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>

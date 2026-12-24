@@ -84,3 +84,4 @@ testBtn.addEventListener("click", async () => {
 });
 
 load();
+window.addEventListener("error", (e) => console.warn("[Aria2DM Options] error:", e.error));

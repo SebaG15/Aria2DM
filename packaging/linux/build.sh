@@ -4,39 +4,44 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-pip3 install --upgrade pyinstaller
-pyinstaller --noconfirm --onefile --windowed --name Aria2DM desktop/ariaflow_gui.py
+pip3 install --upgrade pyinstaller --break-system-packages -v
+pyinstaller --noconfirm --onefile --windowed --name Aria2DM desktop/ariaflow_qt.py
 
-PKG_DIR="$ROOT/dist/aria2dm_1.0.0_amd64"
+PKG_DIR="$ROOT/dist/aria2dm_1.7.0_amd64"
 rm -rf "$PKG_DIR"
-mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/local/bin" "$PKG_DIR/usr/share/applications" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps" "$PKG_DIR/usr/share/ariaflow"
+mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/local/bin" "$PKG_DIR/usr/share/applications" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps" "$PKG_DIR/usr/share/aria2dm"
 
 cat > "$PKG_DIR/DEBIAN/control" <<EOF
-Package: ariaflow
-Version: 1.0.0
+Package: aria2dm
+Version: 1.7.0
 Section: net
 Priority: optional
 Architecture: amd64
-Depends: aria2
+Depends: aria2, python3, python3-pyqt6, python3-pip
 Maintainer: Aria2DM
 Description: Descargador de archivos nativo con aria2c y extension para Chrome
+ - Motor híbrido para descargar videos de yt-dlp + aria2c + ffmpeg
+ - Barra de progreso segmentada estilo IDM usando el bitfield de aria2
+ - Categorización automática de descargas con detección previa de metadata
+ - Extension de Chrome con soporte completo de cookies y reintentos
+ - Monitor de portapapeles y bandeja del sistema con actualización automática de conexiones
 EOF
 
-cp "$ROOT/dist/Aria2DM" "$PKG_DIR/usr/local/bin/ariaflow-gui"
-chmod +x "$PKG_DIR/usr/local/bin/ariaflow-gui"
-cp "$ROOT/extension/icons/icon-128.png" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps/ariaflow.png"
-cp -r "$ROOT/extension" "$PKG_DIR/usr/share/ariaflow/extension"
+cp "$ROOT/dist/Aria2DM" "$PKG_DIR/usr/local/bin/aria2dm"
+chmod +x "$PKG_DIR/usr/local/bin/aria2dm"
+cp "$ROOT/extension/icons/icon-128.png" "$PKG_DIR/usr/share/icons/hicolor/128x128/apps/aria2dm.png"
+cp -r "$ROOT/extension" "$PKG_DIR/usr/share/aria2dm/extension"
 
-cat > "$PKG_DIR/usr/share/applications/ariaflow.desktop" <<EOF
+cat > "$PKG_DIR/usr/share/applications/aria2dm.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Aria2DM
-Comment=Descargador de archivos con aria2c
-Exec=/usr/local/bin/ariaflow-gui
-Icon=ariaflow
+Name=Aria2DM - Aria2 Download Manager
+Comment=Descargador de archivos con aria2c + yt-dlp + ffmpeg, categoría automática y barra de progreso segmentada estilo IDM
+Exec=/usr/local/bin/aria2dm
+Icon=aria2dm
 Terminal=false
 Categories=Network;Utility;
 EOF
 
 dpkg-deb --build "$PKG_DIR"
-echo "Paquete .deb generado en: $ROOT/dist/aria2dm_1.0.0_amd64.deb"
+echo "Paquete .deb generado en: $ROOT/dist/aria2dm_1.7.0_amd64.deb"

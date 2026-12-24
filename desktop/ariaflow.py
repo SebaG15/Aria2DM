@@ -26,7 +26,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 UI_DIR = BASE_DIR / "ui"
 DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads" / "Aria2DM"
-DEFAULT_CONFIG_PATH = Path.home() / ".ariaflow" / "config.json"
+DEFAULT_CONFIG_PATH = Path.home() / ".aria2dm" / "config.json"
 
 
 def load_config() -> dict:
@@ -176,7 +176,7 @@ def start_ui_server(port: int, cfg: dict) -> ThreadedHTTPServer:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Aria2 Download Manager (Aria2DM)")
+    parser = argparse.ArgumentParser(description="Aria2DM - Aria2 Download Manager")
     parser.add_argument("--no-browser", action="store_true", help="No abrir el navegador al iniciar")
     parser.add_argument("--rpc-port", type=int, help="Puerto RPC de aria2c (default: 6800)")
     parser.add_argument("--ui-port", type=int, help="Puerto de la interfaz web (default: 6801)")
