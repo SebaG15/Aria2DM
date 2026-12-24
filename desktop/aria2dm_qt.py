@@ -61,7 +61,7 @@ except ImportError:
 # --- Constants & Defaults ---
 CONFIG_PATH = Path.home() / ".aria2dm" / "config.json"
 DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads" / "Aria2DM"
-IPC_SOCKET_NAME = "ariaflow_ipc"
+IPC_SOCKET_NAME = "aria2dm_ipc"
 
 CATEGORY_EXTS = {
     "Documentos": {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".epub", ".rtf", ".odt"},
@@ -275,7 +275,7 @@ class RpcWorker(QThread):
 
 # --- Servidor IPC local para Native Messaging (Fase 4) ---
 class NativeMessagingServer(QObject):
-    """Escucha en el socket local 'ariaflow_ipc' y recibe JSON por línea.
+    """Escucha en el socket local 'aria2dm_ipc' y recibe JSON por línea.
 
     El script desktop/bridge.py (host Native Messaging) se conecta aquí y
     envía URL, cookies, user-agent, referer y título. El servidor responde
@@ -687,12 +687,12 @@ class MainWindow(QMainWindow):
         self.ws_client.start()
 
     def _setup_native_ipc(self):
-        """Levanta QLocalServer en el socket local 'ariaflow_ipc' (Fase 4)."""
+        """Levanta QLocalServer en el socket local 'aria2dm_ipc' (Fase 4)."""
         self.ipc_server = NativeMessagingServer(self, IPC_SOCKET_NAME)
         self.ipc_server.message_received.connect(self._on_native_message)
         if not self.ipc_server.start():
             self.status_bar.showMessage(
-                "No se pudo iniciar el puente IPC local (ariaflow_ipc)", 5000
+                "No se pudo iniciar el puente IPC local (aria2dm_ipc)", 5000
             )
 
     # --- Eventos push del WebSocket ---

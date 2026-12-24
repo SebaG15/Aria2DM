@@ -7,7 +7,7 @@ cd "$ROOT"
 pip3 install --upgrade pyinstaller PyQt6
 pyinstaller --noconfirm --windowed --name Aria2DM \
   --hidden-import PyQt6.QtWebSockets \
-  desktop/ariaflow_qt.py
+  desktop/aria2dm_qt.py
 
 DMG_STAGE="$ROOT/dist/dmg_stage"
 rm -rf "$DMG_STAGE" "$ROOT/dist/Aria2DM.dmg"

@@ -7,7 +7,7 @@ cd "$ROOT"
 pip3 install --upgrade pyinstaller PyQt6 PyQt6-WebEngine --break-system-packages -v
 pyinstaller --noconfirm --onefile --windowed --name Aria2DM \
   --hidden-import PyQt6.QtWebSockets \
-  desktop/ariaflow_qt.py
+  desktop/aria2dm_qt.py
 
 PKG_DIR="$ROOT/dist/aria2dm_1.7.0_amd64"
 rm -rf "$PKG_DIR"

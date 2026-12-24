@@ -7,11 +7,11 @@ Set-Location $Root
 pip install --upgrade pyinstaller PyQt6
 pyinstaller --noconfirm --onefile --windowed --name Aria2DM `
   --hidden-import PyQt6.QtWebSockets `
-  desktop\ariaflow_qt.py
+  desktop\aria2dm_qt.py
 
 $ISCC = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if (Test-Path $ISCC) {
-    & $ISCC packaging\windows\ariaflow.iss
+    & $ISCC packaging\windows\aria2dm.iss
     Write-Host "Instalador generado en: $Root\dist\Aria2DM-Setup.exe"
 } else {
     Write-Host "Binario generado en: $Root\dist\Aria2DM.exe"
