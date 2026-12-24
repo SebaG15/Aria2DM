@@ -81,7 +81,10 @@ jobs:
       - name: Deploy Qt with windeployqt
         shell: bash
         run: |
-          call "C:\Qt\6.7.2\mingw_arm64\bin\windeployqt.exe" --install-to ./build || true
+          WINDEPLOYQT="$(find "$RUNNER_TEMP/../../Qt" -type f -iname windeployqt.exe -print -quit)"
+          if [ -n "$WINDEPLOYQT" ]; then
+            "$WINDEPLOYQT" --install-to ./build build/Release/Aria2DM.exe || true
+          fi
 
       - name: Create installer
         shell: bash
