@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS = {
   nativeBridge: true,  // Fase 4: puente Native Messaging con Aria2DM Desktop
 };
 
-const NATIVE_HOST_NAME = "com.ariaflow.bridge";
+const NATIVE_HOST_NAME = "com.aria2dm.bridge";
 
 // --- Fase 4: Puente Native Messaging (Chrome/Brave/Chromium -> Aria2DM Desktop) ---
 function sendNativeBridge(payload) {

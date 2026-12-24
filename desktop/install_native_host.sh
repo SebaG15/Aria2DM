@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-HOST_NAME="com.ariaflow.bridge"
+HOST_NAME="com.aria2dm.bridge"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BRIDGE_PATH="$SCRIPT_DIR/bridge.py"
 

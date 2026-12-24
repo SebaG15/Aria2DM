@@ -5,9 +5,9 @@ Descargador de archivos rápido y ligero para **Linux**, **macOS** y **Windows**
 ## Estructura del proyecto
 
 ```text
-ariaflow/
+Aria2DM/
 ├── desktop/
-│   ├── ariaflow.py        # Gestor del demonio aria2c y servidor de panel local
+│   ├── aria2dm.py         # Gestor del demonio aria2c y servidor de panel local
 │   ├── start.sh           # Lanzador para Linux y macOS
 │   ├── start.bat          # Lanzador para Windows
 │   ├── install_aria2.sh   # Instalador de aria2 para Linux y macOS
@@ -61,12 +61,12 @@ Al iniciar:
 
 - Las descargas se guardan por defecto en `~/Downloads/Aria2DM`.
 
-- La configuración se almacena en `~/.ariaflow/config.json`.
+- La configuración se almacena en `~/.aria2dm/config.json`.
 
 ### Opciones de línea de comandos
 
 ```
-python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --secret MI_TOKEN
+python3 desktop/aria2dm.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --secret MI_TOKEN
 ```
 
 ## 3. Extensión de Chrome
@@ -76,7 +76,7 @@ python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --s
 1. Abre `chrome://extensions/`.
 2. Activa **Modo de desarrollador** (esquina superior derecha).
 3. Haz clic en **Cargar descomprimida**.
-4. Selecciona la carpeta `ariaflow/extension`.
+4. Selecciona la carpeta `Aria2DM/extension`.
 
 ### Funciones de la extensión
 
@@ -100,7 +100,7 @@ python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --s
    ```
 
 2. **Elimina copias viejas** (si las hay)
-   - En Escritorio: `ariaflow_1.0.0_amd64.deb` (ahora es `aria2dm_1.0.0_amd64.deb`)
+   - En Escritorio: `aria2dm_1.7.0_amd64.deb`
 
 3. **Actualiza la extensión en Chrome**
    - Abre `chrome://extensions/`
@@ -109,7 +109,7 @@ python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --s
 
 ### Nuevo panel de escritorio
 
-- El panel (`/home/seba/ariaflow/desktop/ui/`) se ha mejorado con:
+- El panel (`desktop/ui/`) se ha mejorado con:
   - **UI moderna** con tema oscuro/claro.
   - **Pestañas limpias** (Todas, Activas, En espera, Finalizadas).
   - **Estado en tiempo real** (conectado/desconectado, velocidades globales, contador de activas).
@@ -130,7 +130,7 @@ python3 desktop/ariaflow.py --dir ~/Descargas --rpc-port 6800 --ui-port 6801 --s
 # Extensión: chrome://extensions -> Aria2DM
 
 # 2) Probar el flujo
-docker run -v $(pwd)/ariaflow:/app ariaflow/desktop/start.sh   # en un contenedor de prueba
+docker run -v $(pwd)/Aria2DM:/app Aria2DM/desktop/start.sh   # en un contenedor de prueba
 
 # 3) Si hay errores, revisa las herramientas del navegador para consola/JavaScript
 ```
@@ -144,8 +144,8 @@ docker run -v $(pwd)/ariaflow:/app ariaflow/desktop/start.sh   # en un contenedo
 
 ### Backend y API
 
-- **`desktop/ariaflow.py`**: mismo API JSON-RPC, ahora con soporte de configuración (`~/.ariaflow/config.json`).
-- **`extension/service-worker.js`**: mismo RPC, con manejo de nuevas claves (`ariaflow-*` hacia atrás).
+- **`desktop/aria2dm.py`**: mismo API JSON-RPC, ahora con soporte de configuración (`~/.aria2dm/config.json`).
+- **`extension/service-worker.js`**: mismo RPC, con gestión de Aria2DM por Native Messaging.
 - **Compatibilidad**: corre sobre `aria2c` 1.37+.
 
 ### Mantenimiento

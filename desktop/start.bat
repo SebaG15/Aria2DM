@@ -17,5 +17,5 @@ if errorlevel 1 (
     )
 )
 
-python "%SCRIPT_DIR%ariaflow.py" %*
+python "%SCRIPT_DIR%aria2dm.py" %*
 pause

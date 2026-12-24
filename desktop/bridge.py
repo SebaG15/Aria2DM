@@ -8,7 +8,7 @@ longitud + JSON UTF-8. La respuesta se escribe igual en stdout.
 
 Flujo:
   1. Lee el mensaje del navegador (URL, cookies, user-agent, referer, título).
-  2. Intenta conectar al socket local "ariaflow_ipc" que escucha la app Qt.
+  2. Intenta conectar al socket local "aria2dm_ipc" que escucha la app Qt.
   3. Si la app no está abierta, la lanza en segundo plano con ./desktop/start_qt.sh
      (o el binario instalado como fallback) y espera brevemente al socket.
   4. Envía el payload como una línea JSON y devuelve la respuesta al navegador.
@@ -24,7 +24,7 @@ import tempfile
 import time
 from pathlib import Path
 
-SOCKET_NAME = "ariaflow_ipc"
+SOCKET_NAME = "aria2dm_ipc"
 MAX_MESSAGE_SIZE = 1024 * 1024  # 1 MiB, límite razonable
 
 
@@ -219,7 +219,7 @@ def main():
         if not sent:
             send_native_message({
                 "ok": False,
-                "error": "No se pudo conectar con Aria2DM Desktop (socket ariaflow_ipc)",
+                "error": "No se pudo conectar con Aria2DM Desktop (socket aria2dm_ipc)",
             })
             return 0
         send_native_message({

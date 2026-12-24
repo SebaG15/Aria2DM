@@ -4,4 +4,4 @@
 cd "$(dirname "$0")"
 
 # Execute Python app passing all arguments
-exec python3 ariaflow_qt.py "$@"
+exec python3 aria2dm_qt.py "$@"
