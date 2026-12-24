@@ -9,21 +9,16 @@ on:
 jobs:
   build-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Build .deb
-        run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
+      - name: Build source-based .deb
+        run: chmod +x packaging/linux/build.sh && python3 -m unittest discover -s tests -v && ./packaging/linux/build.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Aria2DM-Linux-Qt6
+          name: Aria2DM-Linux-Debian-amd64
           path: |
-            dist/aria2dm_1.7.0_amd64.deb
+            dist/aria2dm_1.7.2_amd64.deb
 
   build-windows:
     runs-on: windows-latest

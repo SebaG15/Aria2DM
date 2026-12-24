@@ -27,8 +27,23 @@ aria2dm/
 
 ## 1. Requisitos
 
-- **Python 3.8+** (sin dependencias externas)
+- **Python 3.10+**
+- **PyQt6** para la aplicación de escritorio nativa
 - **`aria2c`** instalado en el sistema
+
+### Instalar en Debian, Ubuntu y derivados
+
+El paquete `.deb` amd64 usa Python y Qt del sistema en lugar de incluir un ejecutable compilado para una CPU concreta. Está dirigido a versiones mantenidas de Debian 12 o posterior y Ubuntu 22.04 o posterior, incluidos sus derivados compatibles con amd64.
+
+Descarga [aria2dm_1.7.2_amd64.deb](packaging/linux/aria2dm_1.7.2_amd64.deb) y ábrelo con el instalador de software de tu escritorio; también puedes instalarlo desde una terminal:
+
+```bash
+sudo apt install ./aria2dm_1.7.2_amd64.deb
+```
+
+El gestor de paquetes instala las dependencias. Después, abre **Aria2DM** desde el menú de aplicaciones.
+
+Al abrir, la lista muestra descargas activas, en espera y pausadas. Las descargas anteriores siguen disponibles en **Todas**, **Completadas** y **Con error**; no se borran ni sus archivos ni el historial de aria2.
 
 ### Instalar `aria2c`
 
@@ -97,11 +112,11 @@ python3 desktop/aria2dm_qt.py
 
 1. **Reinstala el paquete .deb**
    ```bash
-   sudo dpkg -i ~/Escritorio/aria2dm_1.0.0_amd64.deb
+   sudo apt install ~/Escritorio/aria2dm_1.7.2_amd64.deb
    ```
 
 2. **Elimina copias viejas** (si las hay)
-   - En Escritorio: `aria2dm_1.0.0_amd64.deb` (ahora es `aria2dm_1.0.0_amd64.deb`)
+   - En Escritorio, conserva el paquete más reciente: `aria2dm_1.7.2_amd64.deb`.
 
 3. **Actualiza la extensión en Chrome**
    - Abre `chrome://extensions/`
