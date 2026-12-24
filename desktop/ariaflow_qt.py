@@ -21,6 +21,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 if '__main__' in sys.modules and 'aria2dm_qt' in sys.modules[__name__].__file__:
     sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__.rsplit('/', 1)[0] else '.')
 import subprocess
+import threading
 from pathlib import Path
 
 from PyQt6.QtWidgets import (
@@ -37,14 +38,16 @@ from PyQt6.QtGui import (
     QCursor, QKeySequence, QAction, QPalette
 )
 from PyQt6.QtCore import (
-    Qt, QSize, QRectF, QObject, pyqtSignal,
+    Qt, QSize, QRectF, QObject, QTimer, pyqtSignal,
     pyqtSlot, QThread, QAbstractItemModel, QModelIndex, QSortFilterProxyModel
 )
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtSvg import QSvgRenderer
 
 # Import our RPC client and dialogs
 from rpc_client import load_config, save_config, is_aria2_running, build_aria2_command, _make_rpc_call
 from dialogs import DownloadDetailDialog, BatchDialog, LimitDialog, OptionsDialog, PropertiesDialog
+from ws_client import AriaWebSocketClient
 
 # Segmented Progress Bar widget (Fase 3 - IDM style progress visualization)
 import sys
@@ -58,6 +61,7 @@ except ImportError:
 # --- Constants & Defaults ---
 CONFIG_PATH = Path.home() / ".aria2dm" / "config.json"
 DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads" / "Aria2DM"
+IPC_SOCKET_NAME = "ariaflow_ipc"
 
 CATEGORY_EXTS = {
     "Documentos": {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".epub", ".rtf", ".odt"},
@@ -155,18 +159,24 @@ class ProgressDelegate(QStyledItemDelegate):
 # --- Worker Thread for Polling RPC ---
 class RpcWorker(QThread):
     '''Worker thread for polling aria2 RPC using persistent HTTP connections.
-    Replaces subprocess+curl calls with http.client for lower memory/CPU usage.
-    Interval in milliseconds (default 5000 = 5 seconds).'''
-    
+    Polling is adaptive: fast while downloads are active, slower with a waiting
+    queue and nearly paused (30 s fallback) when the queue is empty. The
+    WebSocket client and UI actions call wake() to refresh immediately.'''
+
     refresh_signal = pyqtSignal(dict)
     error_signal = pyqtSignal(str)
 
-    def __init__(self, rpc_url, rpc_secret, interval=5000):
+    def __init__(self, rpc_url, rpc_secret, interval=1000):
         super().__init__()
         self.rpc_url = rpc_url
         self.rpc_secret = rpc_secret
-        self.interval = interval
+        self.interval = interval  # ms mientras hay descargas activas
         self._running = True
+        self._wake_event = threading.Event()
+
+    def wake(self):
+        """Despierta al worker para refrescar sin esperar el intervalo."""
+        self._wake_event.set()
 
     def _parse_rpc_url(self):
         """Parse rpc_url to get host and port."""
@@ -216,7 +226,9 @@ class RpcWorker(QThread):
         return result.get("result", {})
 
     def run(self):
+        active_delay = max(0.5, self.interval / 1000.0)
         while self._running:
+            delay = 5.0
             try:
                 # Get global stat
                 stat = self._make_rpc_call("aria2.getGlobalStat", [])
@@ -235,20 +247,122 @@ class RpcWorker(QThread):
                     "stat": stat,
                     "items": items,
                 })
+
+                # Polling inteligente: rápido con descargas activas, lento en cola
+                # y casi detenido cuando no hay nada (hasta aviso WebSocket/UI).
+                num_active = int((stat or {}).get("numActive", 0) or 0)
+                num_waiting = int((stat or {}).get("numWaiting", 0) or 0)
+                if num_active > 0:
+                    delay = active_delay
+                elif num_waiting > 0:
+                    delay = 2.0
+                else:
+                    delay = 30.0
             except Exception as e:
                 self.error_signal.emit(str(e))
-            finally:
-                # Sleep in small steps to allow quicker shutdown
-                sleep_per_step = max(100, self.interval // 10)
-                steps = self.interval // sleep_per_step
-                for _ in range(steps):
-                    if not self._running:
-                        break
-                    self.msleep(sleep_per_step)
+                delay = 5.0
+
+            if not self._running:
+                break
+            self._wake_event.wait(delay)
+            self._wake_event.clear()
 
     def stop(self):
         self._running = False
-        self.wait()
+        self._wake_event.set()
+        self.wait(3000)
+
+
+# --- Servidor IPC local para Native Messaging (Fase 4) ---
+class NativeMessagingServer(QObject):
+    """Escucha en el socket local 'ariaflow_ipc' y recibe JSON por línea.
+
+    El script desktop/bridge.py (host Native Messaging) se conecta aquí y
+    envía URL, cookies, user-agent, referer y título. El servidor responde
+    inmediatamente para no bloquear al navegador y procesa el mensaje justo
+    después mediante el bucle de eventos de Qt.
+    """
+
+    message_received = pyqtSignal(dict)
+
+    def __init__(self, parent=None, socket_name=IPC_SOCKET_NAME):
+        super().__init__(parent)
+        self.socket_name = socket_name
+        self.server = QLocalServer(self)
+        self.server.newConnection.connect(self._on_new_connection)
+        self._buffers = {}
+        self._owns_socket = False
+
+    def start(self):
+        # Si otra instancia de Aria2DM ya escucha, no robarle el socket.
+        probe = QLocalSocket(self)
+        probe.connectToServer(self.socket_name)
+        if probe.waitForConnected(250):
+            probe.disconnectFromServer()
+            return False
+
+        # Limpia un socket huérfano de una ejecución anterior.
+        QLocalServer.removeServer(self.socket_name)
+        try:
+            self.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+        except AttributeError:
+            pass
+        if self.server.listen(self.socket_name):
+            self._owns_socket = True
+            return True
+        return False
+
+    def stop(self):
+        self.server.close()
+        if self._owns_socket:
+            QLocalServer.removeServer(self.socket_name)
+            self._owns_socket = False
+        self._buffers.clear()
+
+    def _on_new_connection(self):
+        while self.server.hasPendingConnections():
+            sock = self.server.nextPendingConnection()
+            self._buffers[sock] = b""
+            sock.readyRead.connect(lambda s=sock: self._on_ready_read(s))
+            sock.disconnected.connect(lambda s=sock: self._cleanup(s))
+
+    def _on_ready_read(self, sock):
+        try:
+            data = bytes(sock.readAll())
+        except RuntimeError:
+            return
+        buf = self._buffers.get(sock, b"") + data
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            if not line.strip():
+                continue
+            try:
+                payload = json.loads(line.decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("El mensaje debe ser un objeto JSON")
+            except Exception as exc:
+                self._reply(sock, {"ok": False, "error": f"JSON inválido: {exc}"})
+                continue
+
+            # Confirmar primero y diferir el diálogo para que el puente
+            # Native Messaging reciba respuesta sin esperar a la UI.
+            self._reply(sock, {"ok": True, "accepted": True})
+            QTimer.singleShot(0, lambda p=payload: self.message_received.emit(p))
+        self._buffers[sock] = buf
+
+    def _reply(self, sock, obj):
+        try:
+            sock.write((json.dumps(obj) + "\n").encode("utf-8"))
+            sock.flush()
+        except RuntimeError:
+            pass
+
+    def _cleanup(self, sock):
+        self._buffers.pop(sock, None)
+        try:
+            sock.deleteLater()
+        except RuntimeError:
+            pass
 
 
 # --- Main Window ---
@@ -275,9 +389,14 @@ class MainWindow(QMainWindow):
         self.current_filter = "Todas"
         self.search_query = ""
 
+        self.ws_client = None
+        self.ipc_server = None
+
         self._setup_ui()
         self._setup_tray()
         self._setup_worker()
+        self._setup_websocket()
+        self._setup_native_ipc()
         self._apply_theme()
 
     def _setup_ui(self):
@@ -550,10 +669,165 @@ class MainWindow(QMainWindow):
         self.tray.show()
 
     def _setup_worker(self):
-        self.worker = RpcWorker(self.rpc_url, self.rpc_secret, interval=1200)
+        self.worker = RpcWorker(self.rpc_url, self.rpc_secret, interval=1000)
         self.worker.refresh_signal.connect(self._on_worker_data)
         self.worker.error_signal.connect(self._on_worker_error)
         self.worker.start()
+
+    def _setup_websocket(self):
+        """Conecta el cliente WebSocket para eventos push de aria2 (Fase 4)."""
+        self.ws_client = AriaWebSocketClient(
+            self.cfg["rpc_host"], self.cfg["rpc_port"], self.rpc_secret, self
+        )
+        self.ws_client.downloadStarted.connect(self._on_ws_download_started)
+        self.ws_client.downloadCompleted.connect(self._on_ws_download_completed)
+        self.ws_client.downloadError.connect(self._on_ws_download_error)
+        self.ws_client.btDownloadComplete.connect(self._on_ws_bt_complete)
+        self.ws_client.error.connect(self._on_ws_error)
+        self.ws_client.start()
+
+    def _setup_native_ipc(self):
+        """Levanta QLocalServer en el socket local 'ariaflow_ipc' (Fase 4)."""
+        self.ipc_server = NativeMessagingServer(self, IPC_SOCKET_NAME)
+        self.ipc_server.message_received.connect(self._on_native_message)
+        if not self.ipc_server.start():
+            self.status_bar.showMessage(
+                "No se pudo iniciar el puente IPC local (ariaflow_ipc)", 5000
+            )
+
+    # --- Eventos push del WebSocket ---
+    def _gid_display_name(self, gid):
+        for it in self.all_items:
+            if it.get("gid") == gid:
+                return self._extract_name(it)
+        return f"GID {gid[:10]}..."
+
+    def _on_ws_download_started(self, gid):
+        self.worker.wake()
+        self.status_bar.showMessage(
+            f"Descarga iniciada: {self._gid_display_name(gid)}", 4000
+        )
+
+    def _on_ws_download_completed(self, gid):
+        name = self._gid_display_name(gid)
+        self.worker.wake()
+        if self.tray is not None:
+            self.tray.showMessage(
+                "Aria2DM — Descarga completada",
+                f"{name} se ha completado.",
+                QSystemTrayIcon.MessageIcon.Information,
+                5000,
+            )
+        QApplication.beep()
+        self.status_bar.showMessage(f"Completada: {name}", 5000)
+
+    def _on_ws_download_error(self, gid):
+        name = self._gid_display_name(gid)
+        err_msg = ""
+        try:
+            info = _make_rpc_call(
+                self.rpc_url, self.rpc_secret, "aria2.tellStatus",
+                [gid, ["errorMessage"]],
+            )
+            err_msg = (info or {}).get("errorMessage", "")
+        except Exception:
+            pass
+        self.worker.wake()
+        detail = f"{name}\n{err_msg}" if err_msg else name
+        if self.tray is not None:
+            self.tray.showMessage(
+                "Aria2DM — Error de descarga",
+                detail,
+                QSystemTrayIcon.MessageIcon.Warning,
+                6000,
+            )
+        QApplication.beep()
+        self.status_bar.showMessage(f"Error en descarga: {name}", 6000)
+
+    def _on_ws_bt_complete(self, gid):
+        self.worker.wake()
+        self.status_bar.showMessage(
+            f"Torrent completado: {self._gid_display_name(gid)}", 5000
+        )
+
+    def _on_ws_error(self, msg):
+        # No es fatal: el polling HTTP sigue funcionando.
+        if "QtWebSockets" in msg:
+            self.status_bar.showMessage(msg, 6000)
+
+    # --- Mensajes del puente Native Messaging ---
+    def _on_native_message(self, payload: dict):
+        url = (payload.get("url") or "").strip()
+        if not url:
+            return
+
+        # Traer la ventana al frente aunque estuviera oculta/minimizada.
+        try:
+            if self.isMinimized():
+                self.showNormal()
+            else:
+                self.show()
+            self.raise_()
+            self.activateWindow()
+        except RuntimeError:
+            pass
+
+        options = {
+            "dir": self.cfg.get("download_dir", str(DEFAULT_DOWNLOAD_DIR)),
+        }
+        user_agent = (
+            payload.get("userAgent")
+            or payload.get("user_agent")
+            or payload.get("user-agent")
+            or ""
+        )
+        if user_agent:
+            options["user-agent"] = user_agent
+
+        referer = payload.get("referer") or ""
+        if referer:
+            options["referer"] = referer
+
+        cookies = payload.get("cookies") or ""
+        if isinstance(cookies, list):
+            cookie_items = []
+            for c in cookies:
+                if isinstance(c, dict) and c.get("name") is not None:
+                    cookie_items.append(f"{c.get('name')}={c.get('value', '')}")
+                elif c:
+                    cookie_items.append(str(c))
+            cookies = "; ".join(cookie_items)
+        if cookies:
+            cookie_str = str(cookies)
+            if not cookie_str.lower().startswith("cookie:"):
+                cookie_str = f"Cookie: {cookie_str}"
+            options["header"] = [cookie_str]
+
+        title = payload.get("title") or ""
+        filename = url.split("?")[0].rstrip("/").split("/")[-1] or url
+
+        if payload.get("confirm", True):
+            box = QMessageBox(self)
+            box.setWindowTitle("Aria2DM — Confirmar descarga")
+            box.setIcon(QMessageBox.Icon.Question)
+            box.setText("¿Guardar esta descarga con Aria2DM?")
+            info_lines = [f"Archivo: {filename}", f"URL: {url}"]
+            if title:
+                info_lines.append(f"Título: {title}")
+            box.setInformativeText("\n".join(info_lines))
+            btn_save = box.addButton("Guardar", QMessageBox.ButtonRole.AcceptRole)
+            btn_cancel = box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
+            box.setDefaultButton(btn_save)
+            box.exec()
+            if box.clickedButton() != btn_save:
+                self.status_bar.showMessage("Descarga cancelada desde el navegador", 3000)
+                return
+
+        result = self._rpc("aria2.addUri", [[url], options])
+        if result:
+            self.status_bar.showMessage(f"Añadida desde el navegador: {filename}", 4000)
+        else:
+            self.status_bar.showMessage("No se pudo añadir la descarga desde el navegador", 5000)
     
     def _apply_theme(self):
         """Apply theme from config (Oscuro/Claro)."""
@@ -894,10 +1168,11 @@ class MainWindow(QMainWindow):
     def _rpc(self, method, params=None):
         """Make RPC call using persistent HTTP connection (replaces subprocess+curl)."""
         params = params or []
-        if self.rpc_secret:
-            params = [f"token:{self.rpc_secret}"] + params
         try:
+            # _make_rpc_call ya antepone el token rpc_secret automáticamente.
             result = _make_rpc_call(self.rpc_url, self.rpc_secret, method, params)
+            if getattr(self, "worker", None) is not None:
+                self.worker.wake()
             return result
         except Exception as e:
             self._on_worker_error(f"RPC error: {e}")
@@ -957,6 +1232,13 @@ class MainWindow(QMainWindow):
             self.rpc_url = f"http://{self.cfg['rpc_host']}:{self.cfg['rpc_port']}/jsonrpc"
             self.rpc_secret = self.cfg.get("rpc_secret", "")
             self.lbl_dir.setText(f"Carpeta: {self.cfg.get('download_dir', DEFAULT_DOWNLOAD_DIR)}")
+            if getattr(self, "ws_client", None) is not None:
+                self.ws_client.update_endpoint(
+                    self.cfg["rpc_host"], self.cfg["rpc_port"], self.rpc_secret
+                )
+                self.worker.rpc_url = self.rpc_url
+                self.worker.rpc_secret = self.rpc_secret
+                self.worker.wake()
             self._apply_theme()
 
     def _on_table_double_click(self, index):
@@ -1026,6 +1308,25 @@ class MainWindow(QMainWindow):
                 f"No se pudo actualizar la URL:\n{str(e)}\n\n"
                 "Verifica que la URL sea válida y que aria2c siga activo."
             )
+
+    def closeEvent(self, event):
+        """Cierra limpiamente WebSocket, servidor IPC y worker HTTP."""
+        try:
+            if getattr(self, "ipc_server", None) is not None:
+                self.ipc_server.stop()
+        except Exception:
+            pass
+        try:
+            if getattr(self, "ws_client", None) is not None:
+                self.ws_client.stop()
+        except Exception:
+            pass
+        try:
+            if getattr(self, "worker", None) is not None:
+                self.worker.stop()
+        except Exception:
+            pass
+        super().closeEvent(event)
 
     def keyPressEvent(self, event):
         if event.matches(QKeySequence.StandardKey.Paste):

@@ -7,7 +7,100 @@ const DEFAULT_SETTINGS = {
   excludedDomains: "",
   maxConnections: 16,  // Conexiones máximas por servidor (ajustable dinámicamente)
   retryCount: 0,       // Contador de reintentos para backoff
+  nativeBridge: true,  // Fase 4: puente Native Messaging con Aria2DM Desktop
 };
+
+const NATIVE_HOST_NAME = "com.ariaflow.bridge";
+
+// --- Fase 4: Puente Native Messaging (Chrome/Brave/Chromium -> Aria2DM Desktop) ---
+function sendNativeBridge(payload) {
+  return new Promise((resolve, reject) => {
+    try {
+      chrome.runtime.sendNativeMessage(NATIVE_HOST_NAME, payload, (response) => {
+        const err = chrome.runtime.lastError;
+        if (err) {
+          reject(new Error(err.message || "Native Messaging no disponible"));
+          return;
+        }
+        if (!response) {
+          reject(new Error("Sin respuesta del puente nativo"));
+          return;
+        }
+        if (response.ok === false) {
+          reject(new Error(response.error || "El puente nativo rechazó la solicitud"));
+          return;
+        }
+        resolve(response);
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+function extractCookiesFromOptions(options) {
+  const header = options?.header;
+  if (!header) return "";
+  const raw = Array.isArray(header) ? header.join("; ") : String(header);
+  return raw.replace(/^cookie:\s*/i, "").trim();
+}
+
+function isVideoUrl(url) {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    if (/\.(m3u8|mpd)(\?|$)/i.test(u.pathname)) return true;
+  } catch {
+    if (/\.(m3u8|mpd)(\?|$)/i.test(url)) return true;
+  }
+  return /(youtube\.com|youtu\.be|vimeo\.com|twitter\.com|x\.com|tiktok\.com|instagram\.com|twitch\.tv|facebook\.com|dailymotion\.com)/i.test(url);
+}
+
+function buildNativePayload(url, options = {}, extra = {}) {
+  return {
+    url,
+    cookies: extractCookiesFromOptions(options),
+    userAgent: options["user-agent"] || navigator.userAgent || "",
+    referer: options.referer || extra.referer || "",
+    title: extra.title || "",
+    action: extra.action || "download",
+    category: extra.category || "",
+    confirm: extra.confirm !== false,
+  };
+}
+
+// Intenta primero RPC directo; si aria2c/app no está disponible (o es un
+// video/stream), usa el puente nativo que abre Aria2DM Desktop y muestra el
+// diálogo de confirmación estilo IDM.
+async function addDownloadSmart(url, options = {}, extra = {}) {
+  const settings = await getSettings();
+  const payload = buildNativePayload(url, options, extra);
+  const useBridge = settings.nativeBridge !== false;
+
+  // Videos/streams (o peticiones que lo prefieran): probar primero el puente
+  // nativo para abrir el motor híbrido/diálogo de Aria2DM Desktop.
+  if (useBridge && (extra.preferNative === true || (extra.preferNative !== false && isVideoUrl(url)))) {
+    try {
+      return { native: true, ...(await sendNativeBridge(payload)) };
+    } catch (e) {
+      console.warn("[Aria2DM] Puente nativo no disponible, usando RPC:", e.message);
+    }
+  }
+
+  try {
+    const gid = await rpcCall("aria2.addUri", [[url], options]);
+    return { native: false, gid };
+  } catch (rpcErr) {
+    // Fallback inteligente: lanzar/abrir Aria2DM Desktop mediante Native Messaging.
+    if (!useBridge) throw rpcErr;
+    try {
+      return { native: true, ...(await sendNativeBridge(payload)) };
+    } catch (bridgeErr) {
+      console.warn("[Aria2DM] Fallback Native Messaging falló:", bridgeErr.message);
+      throw rpcErr;
+    }
+  }
+}
 
 // Función auxiliar para hacer llamadas RPC con manejo de errores y reintentos
 async function rpcCallWithRetry(method, params = [], maxRetries = 3) {
@@ -137,22 +230,43 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     
     if (menuId === "aria2dm-refresh-url") {
       // Lógica para actualizar URL - reutilizar directorio y nombre existente
-      // Podríamos mostrar un diálogo o simplemente re-addUri con la misma configuración
-      const gid = await rpcCall("aria2.changeUri", [[url], options]);
-      if (gid) {
+      try {
+        await rpcCall("aria2.changeUri", [[url], options]);
         chrome.notifications.create({
           type: "basic",
           iconUrl: "icons/icon-128.png",
           title: "Aria2DM",
           message: "URL actualizada exitosamente."
         });
+      } catch (refreshErr) {
+        // Fallback: abrir Aria2DM Desktop para reintentar desde la interfaz.
+        const nativeRes = await addDownloadSmart(url, options, {
+          action: "refresh",
+          title: tab?.title || "",
+          referer: info.pageUrl || "",
+        });
+        if (!nativeRes?.native) throw refreshErr;
       }
     } else if (menuId === "aria2dm-categorize") {
       // Lógica de categorización - detectar tipo y descargar en carpeta adecuada
-      await categorizeAndDownload(url, options, settings);
+      await categorizeAndDownload(url, options, settings, tab?.title || "");
     } else {
-      // Descarga normal (intercept o menú estándar)
-      await rpcCall("aria2.addUri", [[url], options]);
+      // Descarga normal (intercept o menú estándar) con fallback Native Messaging
+      const result = await addDownloadSmart(url, options, {
+        action: "download",
+        title: tab?.title || "",
+        referer: info.pageUrl || "",
+      });
+      if (result.native) {
+        chrome.notifications.create({
+          type: "basic",
+          iconUrl: "icons/icon-128.png",
+          title: "Aria2DM",
+          message: "Solicitud enviada a Aria2DM Desktop para confirmar la descarga."
+        });
+        updateBadge();
+        return;
+      }
     }
     
     chrome.notifications.create({
@@ -174,7 +288,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // Función de categorización automática
-async function categorizeAndDownload(url, options, settings) {
+async function categorizeAndDownload(url, options, settings, pageTitle = "") {
   try {
     // Usar urllib o fetch para hacer petición HEAD y obtener metadata
     // Esto es desde el service worker, así que usaremos fetch
@@ -227,12 +341,19 @@ async function categorizeAndDownload(url, options, settings) {
         options.connections = 2;
       }
       
-      const gid = await rpcCall("aria2.addUri", [[url], options]);
+      const result = await addDownloadSmart(url, options, {
+        action: "categorize",
+        category: detectedCategory,
+        title: pageTitle,
+        preferNative: true,
+      });
       chrome.notifications.create({
         type: "basic",
         iconUrl: "icons/icon-128.png",
         title: "Aria2DM",
-        message: `Descargando como: ${detectedCategory || "Otros"}\n${filename || url}`
+        message: result.native
+          ? `Solicitud enviada a Aria2DM Desktop (${detectedCategory})\n${filename || url}`
+          : `Descargando como: ${detectedCategory || "Otros"}\n${filename || url}`
       });
     } else {
       // Archivos muy pequeños o interceptación desactivada - descargar directamente
@@ -245,7 +366,44 @@ async function categorizeAndDownload(url, options, settings) {
     }
   } catch (err) {
     console.error("[Aria2DM] Categorización error:", err.message);
-    // Fallback a descarga normal
-    await rpcCall("aria2.addUri", [[url], options]);
+    // Fallback a descarga normal (con puente nativo si aria2c no responde)
+    await addDownloadSmart(url, options, {
+      action: "download",
+      title: pageTitle,
+    });
   }
 }
+
+// --- Fase 4: mensajes del popup (estado, añadir URL, RPC) ---
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  (async () => {
+    try {
+      if (!msg || typeof msg !== "object") {
+        sendResponse({ ok: false, error: "Mensaje inválido" });
+        return;
+      }
+      if (msg.type === "getStatus") {
+        const [stat, active, waiting, stopped, settings] = await Promise.all([
+          rpcCall("aria2.getGlobalStat"),
+          rpcCall("aria2.tellActive"),
+          rpcCall("aria2.tellWaiting", [0, 50]),
+          rpcCall("aria2.tellStopped", [0, 50]),
+          getSettings(),
+        ]);
+        sendResponse({ ok: true, stat, active, waiting, stopped, settings });
+      } else if (msg.type === "addUri") {
+        const options = { "user-agent": navigator.userAgent };
+        const result = await addDownloadSmart(msg.url, options, { action: "download" });
+        sendResponse({ ok: true, result });
+      } else if (msg.type === "rpc") {
+        const result = await rpcCall(msg.method, msg.params || []);
+        sendResponse({ ok: true, result });
+      } else {
+        sendResponse({ ok: false, error: "Tipo de mensaje desconocido" });
+      }
+    } catch (err) {
+      sendResponse({ ok: false, error: err?.message || String(err) });
+    }
+  })();
+  return true; // mantener abierto el canal de respuesta asíncrona
+});

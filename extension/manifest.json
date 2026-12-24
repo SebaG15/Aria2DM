@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Aria2DM",
+  "name": "Aria2DM - Aria2 Download Manager",
   "version": "1.7.0",
   "description": "Envía y gestiona las descargas de Chrome con aria2c en Linux, macOS y Windows.",
   "permissions": [
@@ -9,7 +9,8 @@
     "storage",
     "notifications",
     "alarms",
-    "cookies"
+    "cookies",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "http://*/*",

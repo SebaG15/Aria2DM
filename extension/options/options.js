@@ -5,6 +5,7 @@ const DEFAULTS = {
   minSizeMB: 0,
   fileTypes: "",
   excludedDomains: "",
+  nativeBridge: true,
 };
 
 const PRESETS = {
@@ -18,6 +19,7 @@ const PRESETS = {
 const rpcUrlEl = document.getElementById("rpcUrl");
 const rpcSecretEl = document.getElementById("rpcSecret");
 const interceptEl = document.getElementById("intercept");
+const nativeBridgeEl = document.getElementById("nativeBridge");
 const minSizeEl = document.getElementById("minSizeMB");
 const fileTypesEl = document.getElementById("fileTypes");
 const excludedEl = document.getElementById("excludedDomains");
@@ -36,6 +38,7 @@ async function load() {
   rpcUrlEl.value = data.rpcUrl;
   rpcSecretEl.value = data.rpcSecret;
   interceptEl.checked = Boolean(data.intercept);
+  nativeBridgeEl.checked = data.nativeBridge !== false;
   minSizeEl.value = data.minSizeMB;
   fileTypesEl.value = data.fileTypes;
   excludedEl.value = data.excludedDomains;
@@ -52,6 +55,7 @@ saveBtn.addEventListener("click", async () => {
     rpcUrl: rpcUrlEl.value.trim() || DEFAULTS.rpcUrl,
     rpcSecret: rpcSecretEl.value.trim(),
     intercept: interceptEl.checked,
+    nativeBridge: nativeBridgeEl.checked,
     minSizeMB: Number(minSizeEl.value) || 0,
     fileTypes: fileTypesEl.value.trim(),
     excludedDomains: excludedEl.value.trim(),
