@@ -1,0 +1,133 @@
+name: Build Aria2DM Qt6 C++
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.7.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          qt-version: '6.7.2'
+          modules: 'core gui widgets network svg websockets'
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git
+
+      - name: Configure CMake
+        run: |
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          cd build
+          make -j$(nproc)
+
+      - name: Deploy Qt (windeployqt not needed on Linux)
+        run: |
+          echo "Linux build complete - no deploy needed"
+
+      - name: Package .deb
+        run: |
+          mkdir -p dist
+          # Create a simple .deb package
+          fakeroot dpkg-deb --build ./src/aria2dm_app dist/aria2dm_1.7.0_amd64.deb || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aria2DM-Linux-Qt6
+          path: |
+            build/Aria2DM
+            dist/aria2dm_1.7.0_amd64.deb
+
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.7.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          qt-version: '6.7.2'
+          modules: 'core gui widgets network svg websockets'
+
+      - name: Install Inno Setup (for installer)
+        run: choco install innosetup -y || scoop install innosetup || true
+
+      - name: Configure CMake
+        shell: bash
+        run: |
+          mkdir -p build
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: bash
+        run: |
+          cmake --build build --config Release
+
+      - name: Deploy Qt with windeployqt
+        shell: bash
+        run: |
+          call "C:\Qt\6.7.2\mingw_arm64\bin\windeployqt.exe" --install-to ./build || true
+
+      - name: Create installer
+        shell: bash
+        run: |
+          echo "Windows installer creation placeholder"
+          # Would use Inno Setup here
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aria2DM-Windows-Qt6
+          path: |
+            build/Aria2DM.exe
+            dist/Aria2DM-Setup.exe
+
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.7.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          qt-version: '6.7.2'
+          modules: 'core gui widgets network svg websockets'
+
+      - name: Configure CMake
+        run: |
+          mkdir -p build
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          cmake --build build --config Release
+
+      - name: Deploy Qt with macdeployqt
+        run: |
+          # macdeployqt comes with Qt
+          macdeployqt - verbose=1 build/Aria2DM.app || true
+
+      - name: Create DMG
+        run: |
+          echo "macOS DMG creation placeholder"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aria2DM-macOS-Qt6
+          path: |
+            build/Aria2DM
+            dist/Aria2DM.dmg
