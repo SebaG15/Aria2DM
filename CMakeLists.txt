@@ -26,9 +26,3 @@ target_link_libraries(Aria2DM PRIVATE
 
 # Install target
 install(TARGETS Aria2DM DESTINATION bin)
-
-# CPack setup
-set(CPACK_PROJECT_NAME ${PROJECT_NAME})
-set(CPACK_PROJECT_VERSION ${PROJECT_VERSION})
-set(CPACK_INSTALL_CMAKE_DIRS "${CMAKE_INSTALL_PREFIX}")
-include(InstallRequiredCPack)
