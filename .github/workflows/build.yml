@@ -61,8 +61,8 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.7.2'
-          arch: 'win64_msvc2022_64'
-          modules: 'qtsvg qtwebsockets'
+          arch: 'win64_msvc2019_64'
+          modules: 'qtwebsockets'
 
       - name: Install Inno Setup (for installer)
         run: choco install innosetup -y || scoop install innosetup || true
